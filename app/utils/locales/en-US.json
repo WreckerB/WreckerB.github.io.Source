@@ -15,7 +15,8 @@
     "visit": "Visit",
     "empty": "Nothing here yet",
     "scope": "Search scope",
-    "count": "{n} sites",
+    "countPrefix": "",
+    "countSuffix": " sites",
     "anchor": "Anchor link"
   },
   "settings": {
@@ -63,18 +64,24 @@
   "about": {
     "hero": {
       "title": "Welcome to WreckerB",
-      "lead": "A personal toolbox that gathers useful sites, search shortcuts and databases by topic on one page.",
-      "cta": "Open Galgame",
-      "point1": "Sites grouped by topic, each section with its own anchor for easy sharing",
-      "point2": "Flat navigation — everything is at most one click away",
-      "point3": "Chinese and English plus light/dark themes, comfortable on mobile too"
+      "lead": "A personal toolbox that keeps growing: the sites, search shortcuts and databases I reach for most, gathered by topic. No sign-in, just open and go.",
+      "imageAlt": "A chubby blue fish wearing a stainless steel basin on its head",
+      "point1": "Useful sites and search shortcuts, organized by topic",
+      "point2": "New topics will keep coming, so your bookmarks can stay tidy",
+      "point3": "Chinese and English, light and dark themes, comfortable on any screen"
     },
-    "nav": {
-      "title": "Pages"
+    "quote": {
+      "label": "A line for today",
+      "next": "Another"
+    },
+    "random": {
+      "label": "Take a chance",
+      "shuffle": "Shuffle",
+      "visit": "Visit"
     },
     "info": {
       "title": "Project info",
-      "version": "Version",
+      "desc": "How this site is built, and where the source lives.",
       "buildTime": "Built at",
       "source": "Source",
       "stack": "Stack"
@@ -102,7 +109,6 @@
     "omiai": { "desc": "Doujin dakimakura cover collection with keyword search." }
   },
   "footer": {
-    "slogan": "May you never lose an afternoon to searching again.",
-    "source": "Source"
+    "slogan": "May you never lose an afternoon to searching again."
   }
 }

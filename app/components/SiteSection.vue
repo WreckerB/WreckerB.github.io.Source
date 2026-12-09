@@ -6,7 +6,7 @@
         <a :href="`#${anchorId}`" class="anchor-link" :aria-label="t('common.anchor')">#</a>
       </h2>
       <span v-if="descKey" class="section-desc">{{ t(descKey) }}</span>
-      <span class="section-count">{{ t('common.count', { n: sites.length }) }}</span>
+      <span class="section-count">{{ t('common.countPrefix') }}<span class="section-count-num">{{ sites.length }}</span>{{ t('common.countSuffix') }}</span>
     </div>
 
     <div class="grid">
