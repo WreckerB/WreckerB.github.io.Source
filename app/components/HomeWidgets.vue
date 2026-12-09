@@ -51,10 +51,10 @@ const allSites = [...shopSites, ...toolSites, ...infoSites]
 const quoteIndex = useState('home-quote-index', () => Math.floor(Math.random() * quotes.length))
 const siteIndex = useState('home-random-site-index', () => Math.floor(Math.random() * allSites.length))
 
-const quote = computed(() => quotes[quoteIndex.value] ?? quotes[0])
+const quote = computed(() => quotes[quoteIndex.value] ?? quotes[0]!)
 const quoteText = computed(() => (locale.value === 'en-US' ? quote.value.en : quote.value.zh))
 
-const randomSite = computed(() => allSites[siteIndex.value] ?? allSites[0])
+const randomSite = computed(() => allSites[siteIndex.value] ?? allSites[0]!)
 const categoryLabel = computed(() => t(`sections.${randomSite.value.category}.title`))
 
 const nextQuote = () => {
