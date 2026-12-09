@@ -17,6 +17,8 @@ export default defineNuxtConfig({
 
   devtools: { enabled: false },
 
+  devServer: { host: '0.0.0.0' },
+
   // 关闭 Nuxt 内置实验特性与遥测，保持最简
   telemetry: false,
 
