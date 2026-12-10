@@ -1,6 +1,6 @@
 import { escapeEucjp } from './eucjp'
 
-export type SiteCategory = 'shop' | 'tool' | 'info'
+export type SiteCategory = 'shop' | 'tool' | 'info' | 'pillow'
 
 export interface SearchOption {
   value: string
@@ -238,13 +238,13 @@ export const infoSites: Site[] = [
   }
 ]
 
-/* ------------------------- 抱枕 ------------------------- */
+/* ------------------------- 抱枕站点（已并入旮旯页） ------------------------- */
 export const pillowSites: Site[] = [
   {
     id: 'baozhen',
     name: '加拿大鹅抱枕研发中心',
     url: 'https://baozhen.jp/',
-    category: 'info',
+    category: 'pillow',
     descKey: 'sites.baozhen.desc',
     search: {
       options: [{ value: 'global', labelKey: 'scopes.global' }],
@@ -255,7 +255,7 @@ export const pillowSites: Site[] = [
     id: 'omiai',
     name: 'おみあい！ 抱き枕カバー',
     url: 'http://omiai-dakimakura.com/',
-    category: 'info',
+    category: 'pillow',
     descKey: 'sites.omiai.desc',
     search: {
       options: [{ value: 'global', labelKey: 'scopes.global' }],

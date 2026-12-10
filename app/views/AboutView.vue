@@ -47,7 +47,7 @@
               <span aria-hidden="true"> · </span>
               <a href="https://vuejs.org/" target="_blank" rel="noopener noreferrer">Vue 3</a>
               <span aria-hidden="true"> · </span>
-              原生 CSS
+              <a href="https://element-plus.org/" target="_blank" rel="noopener noreferrer">Element Plus</a>
             </dd>
           </div>
           <div class="info-item">

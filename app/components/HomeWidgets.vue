@@ -40,12 +40,13 @@
 </template>
 
 <script setup lang="ts">
-import { infoSites, shopSites, toolSites } from '~/utils/sites'
+import { infoSites, pillowSites, shopSites, toolSites } from '~/utils/sites'
 import { quotes } from '~/utils/quotes'
 
 const { t, locale } = useI18n()
 
-const allSites = [...shopSites, ...toolSites, ...infoSites]
+// 覆盖站点页的全部条目，旮旯页里展示的站点都能被随机到
+const allSites = [...shopSites, ...toolSites, ...infoSites, ...pillowSites]
 
 /** 用 useState 让服务端选中的内容随 payload 一起下发，避免 hydration 不一致 */
 const quoteIndex = useState('home-quote-index', () => Math.floor(Math.random() * quotes.length))

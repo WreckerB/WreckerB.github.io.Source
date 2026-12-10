@@ -20,8 +20,6 @@
   --primary-soft: rgba(109, 74, 255, 0.1);
   --nuxt: #00dc82;
   --nuxt-soft: rgba(0, 220, 130, 0.12);
-  --primary-faint: rgba(109, 74, 255, 0.06);
-  --nuxt-faint: rgba(0, 220, 130, 0.07);
   --ring: rgba(109, 74, 255, 0.35);
   --shadow-sm: 0 1px 2px rgba(17, 24, 39, 0.04), 0 1px 3px rgba(17, 24, 39, 0.06);
   --shadow-md: 0 10px 30px rgba(17, 24, 39, 0.08);
@@ -55,8 +53,6 @@ html.dark {
   --primary-soft: rgba(155, 133, 255, 0.14);
   --nuxt: #4ef0a8;
   --nuxt-soft: rgba(78, 240, 168, 0.12);
-  --primary-faint: transparent;
-  --nuxt-faint: transparent;
   --ring: rgba(155, 133, 255, 0.45);
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.5);
   --shadow-md: 0 10px 30px rgba(0, 0, 0, 0.45);
@@ -206,11 +202,6 @@ select {
   font-size: 26px;
   font-weight: 700;
   letter-spacing: -0.02em;
-}
-
-.page-subtitle {
-  color: var(--muted);
-  font-size: 13.5px;
 }
 
 /* ---------- 顶部导航 ---------- */
@@ -854,14 +845,10 @@ html[lang^='zh'] .site-card {
   box-shadow: var(--shadow-sm);
 }
 
+/* 两张卡片只是内容容器，底色与其它卡片保持一致，避免出现第二套配色 */
 .quote-card {
   position: relative;
   overflow: hidden;
-  background: linear-gradient(135deg, var(--primary-faint), transparent 60%), var(--surface);
-}
-
-.random-card {
-  background: linear-gradient(to top left, var(--nuxt-faint), transparent 60%), var(--surface);
 }
 
 .quote-card::after {
@@ -1745,12 +1732,6 @@ html.dark .device-page {
     font-size: 21px;
   }
 
-  .device-page .page-subtitle {
-    margin-top: 3px;
-    font-size: 12.5px;
-    line-height: 1.5;
-  }
-
   .dv-rows {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -2056,10 +2037,6 @@ html.dark .device-page {
 
   .page-title {
     font-size: 22px;
-  }
-
-  .page-subtitle {
-    margin-top: 4px;
   }
 
   .hero {

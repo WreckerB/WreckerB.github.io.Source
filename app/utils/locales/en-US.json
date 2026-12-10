@@ -46,6 +46,10 @@
     "info": {
       "title": "Databases",
       "desc": "Reviews, sales figures, release dates and related-work graphs to decide what to buy."
+    },
+    "pillow": {
+      "title": "Pillow sites",
+      "desc": "Reviews, sales figures, release dates and related-work graphs to decide what to buy."
     }
   },
   "pages": {
@@ -54,12 +58,7 @@
       "subtitle": "A personal toolbox that keeps growing"
     },
     "galgame": {
-      "title": "Galgame",
-      "subtitle": "Shops, tools and databases for Galgame in one page"
-    },
-    "pillow": {
-      "title": "Pillow",
-      "subtitle": "Dakimakura cover collections and related resources"
+      "title": "Galgame"
     },
     "device": {
       "title": "Device"
@@ -161,15 +160,11 @@
       "protocol": "Page protocol",
       "localIp": "Local IP (WebRTC)",
       "quota": "Storage quota",
-      "usage": "Storage used",
       "usageRatio": "Utilization",
-      "localStore": "LocalStorage",
-      "sessStore": "SessionStorage",
       "idb": "IndexedDB",
       "cache": "Cache API",
       "sw": "Service Worker",
       "secure": "Secure context",
-      "devices": "Camera / Mic / Speaker",
       "audioFormat": "Sample rate / channels",
       "batteryLevel": "Level",
       "chargeStatus": "Charging status",
@@ -210,9 +205,6 @@
       "hdrSdr": "Standard dynamic range (SDR)",
       "darkOn": "Dark",
       "darkOff": "Light",
-      "cams": "Cameras",
-      "mics": "Mics",
-      "speakers": "Speakers",
       "channels": "ch"
     }
   },

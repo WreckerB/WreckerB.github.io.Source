@@ -46,6 +46,10 @@
     "info": {
       "title": "资料站点",
       "desc": "评分、销量、发售与关联作品数据库，用来决定买什么、看什么。"
+    },
+    "pillow": {
+      "title": "抱枕站点",
+      "desc": "评分、销量、发售与关联作品数据库，用来决定买什么、看什么。"
     }
   },
   "pages": {
@@ -54,12 +58,7 @@
       "subtitle": "一个不断生长的个人工具站"
     },
     "galgame": {
-      "title": "旮旯",
-      "subtitle": "Galgame 通贩、工具与资料站点合集"
-    },
-    "pillow": {
-      "title": "抱枕",
-      "subtitle": "抱枕套图库、相关站点与资源合集"
+      "title": "旮旯"
     },
     "device": {
       "title": "设备信息"
@@ -161,15 +160,11 @@
       "protocol": "页面协议",
       "localIp": "本地 IP（WebRTC）",
       "quota": "存储空间配额",
-      "usage": "已用空间",
       "usageRatio": "使用占比",
-      "localStore": "LocalStorage",
-      "sessStore": "SessionStorage",
       "idb": "IndexedDB",
       "cache": "Cache API",
       "sw": "Service Worker",
       "secure": "安全上下文",
-      "devices": "摄像头 / 麦克风 / 扬声器",
       "audioFormat": "音频采样率 / 声道",
       "batteryLevel": "电量",
       "chargeStatus": "充电状态",
@@ -210,9 +205,6 @@
       "hdrSdr": "标准动态范围 (SDR)",
       "darkOn": "深色模式",
       "darkOff": "浅色模式",
-      "cams": "摄像头",
-      "mics": "麦克风",
-      "speakers": "扬声器",
       "channels": "声道"
     }
   },

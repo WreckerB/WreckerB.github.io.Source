@@ -265,17 +265,11 @@ function blankState() {
     protocol: '',
     localIp: '',
     quota: '',
-    usage: '',
     usageRatio: undefined as number | undefined,
-    localStore: '',
-    sessStore: '',
     idb: '',
     cache: '',
     sw: '',
     secure: '',
-    cams: '',
-    mics: '',
-    speakers: '',
     sampleRate: '',
     channels: '',
     codecs: [] as { name: string; support: string }[],
@@ -580,20 +574,7 @@ function readLocalIp() {
   }
 }
 
-function testStorage(kind: 'localStorage' | 'sessionStorage'): boolean {
-  try {
-    const store = window[kind]
-    store.setItem('__dv_probe__', '1')
-    store.removeItem('__dv_probe__')
-    return true
-  } catch {
-    return false
-  }
-}
-
 function readStorageEnv() {
-  state.localStore = testStorage('localStorage') ? text('available') : text('unavailable')
-  state.sessStore = testStorage('sessionStorage') ? text('available') : text('unavailable')
   state.idb = 'indexedDB' in window ? text('supported') : text('unsupported')
   state.cache = 'caches' in window ? text('supported') : text('unsupported')
   state.sw = 'serviceWorker' in navigator ? text('supported') : text('unsupported')
@@ -606,7 +587,6 @@ function readStorageEnv() {
       const quota = estimate.quota
       const usage = estimate.usage ?? 0
       state.quota = fmtBytes(quota)
-      state.usage = fmtBytes(usage)
       state.usageRatio = quota > 0 ? usage / quota : undefined
     })
     .catch(() => {
@@ -638,21 +618,7 @@ function readBattery() {
 }
 
 function readMedia() {
-  // 设备枚举依赖安全上下文，但音频采样率不需要：两者分开探测，避免 HTTP 下一整行都拿不到
-  if (navigator.mediaDevices?.enumerateDevices) {
-    navigator.mediaDevices
-      .enumerateDevices()
-      .then((devices) => {
-        const count = (kind: MediaDeviceKind) => devices.filter((d) => d.kind === kind).length
-        state.cams = String(count('videoinput'))
-        state.mics = String(count('audioinput'))
-        state.speakers = String(count('audiooutput'))
-      })
-      .catch(() => {
-        /* 未授权时忽略 */
-      })
-  }
-
+  // 只探测音频采样率与声道数；设备枚举依赖授权且易误报，不再展示
   try {
     const AudioCtor = window.AudioContext || (window as any).webkitAudioContext
     if (!AudioCtor) return
@@ -1158,12 +1124,9 @@ const panels = computed<Panel[]>(() => {
     tag: 'STG',
     rows: rows([
       row('quota', state.quota),
-      row('usage', state.usage),
       row('usageRatio', state.usageRatio !== undefined ? `${(state.usageRatio * 100).toFixed(2)}%` : '', {
         bar: state.usageRatio
       }),
-      row('localStore', state.localStore),
-      row('sessStore', state.sessStore),
       row('idb', state.idb),
       row('cache', state.cache),
       row('sw', state.sw),
@@ -1176,9 +1139,6 @@ const panels = computed<Panel[]>(() => {
     title: t('device.groups.media'),
     tag: 'MDIA',
     rows: rows([
-      row('devices', [state.cams, state.mics, state.speakers].every(Boolean)
-        ? `${t('device.value.cams')} ${state.cams} · ${t('device.value.mics')} ${state.mics} · ${t('device.value.speakers')} ${state.speakers}`
-        : ''),
       row('audioFormat', state.sampleRate ? `${state.sampleRate} / ${state.channels} ${t('device.value.channels')}` : ''),
       ...state.codecs.map((codec) => row(`raw:${codec.name}`, codec.support))
     ])
