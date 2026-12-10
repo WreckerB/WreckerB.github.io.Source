@@ -32,6 +32,11 @@
   --header-h: 60px;
   --maxw: 1160px;
   --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+  /* el-tag type="primary" 的蓝色：Light-9 底、Light-8 边框、主色文字 */
+  --tag-blue: #409eff;
+  --tag-blue-soft: #ecf5ff;
+  --tag-blue-border: #d9ecff;
+  --tag-blue-hover: #c6e2ff;
 }
 
 html.dark {
@@ -50,12 +55,17 @@ html.dark {
   --primary-soft: rgba(155, 133, 255, 0.14);
   --nuxt: #4ef0a8;
   --nuxt-soft: rgba(78, 240, 168, 0.12);
-  --primary-faint: rgba(155, 133, 255, 0.07);
-  --nuxt-faint: rgba(78, 240, 168, 0.06);
+  --primary-faint: transparent;
+  --nuxt-faint: transparent;
   --ring: rgba(155, 133, 255, 0.45);
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.5);
   --shadow-md: 0 10px 30px rgba(0, 0, 0, 0.45);
   --shadow-lg: 0 18px 48px rgba(0, 0, 0, 0.55);
+  /* 暗色下换成更亮的蓝，保证与深色面板底色有足够对比 */
+  --tag-blue: #79bbff;
+  --tag-blue-soft: rgba(64, 158, 255, 0.16);
+  --tag-blue-border: rgba(64, 158, 255, 0.42);
+  --tag-blue-hover: rgba(64, 158, 255, 0.28);
 }
 
 /* ---------- Element Plus 主题对齐 ---------- */
@@ -1118,6 +1128,774 @@ html[lang^='zh'] .site-card {
   font-size: 12.5px;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
+}
+
+/* ---------- 设备信息页（终端 HUD 风格） ---------- */
+.device-page {
+  --dv-mono-font: ui-monospace, 'SFMono-Regular', 'JetBrains Mono', 'Cascadia Code', Menlo, Consolas,
+    'Liberation Mono', monospace;
+  --dv-glow: rgba(109, 74, 255, 0.45);
+}
+
+html.dark .device-page {
+  --dv-glow: rgba(78, 240, 168, 0.4);
+}
+
+.dv-mono {
+  font-family: var(--dv-mono-font);
+  font-variant-ligatures: none;
+  letter-spacing: 0.01em;
+}
+
+/* 页头操作按钮 */
+.dv-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.dv-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 34px;
+  padding: 0 13px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--text-2);
+  font-size: 12.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 0.18s var(--ease), border-color 0.18s var(--ease), background-color 0.18s var(--ease);
+}
+
+.dv-btn:hover {
+  color: var(--primary);
+  border-color: var(--primary);
+  background: var(--primary-soft);
+}
+
+.dv-btn:active {
+  transform: scale(0.97);
+}
+
+.dv-btn:disabled {
+  cursor: progress;
+  opacity: 0.72;
+}
+
+/* 重新探测时图标旋转，表示正在重新采集 */
+.dv-btn svg.is-spin {
+  animation: dv-spin 0.9s linear infinite;
+}
+
+@keyframes dv-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Element Plus 图标为 1024 视口的实心图形，14px 下与 12.5px 文字视觉重量对齐 */
+.dv-btn svg {
+  flex-shrink: 0;
+  width: 14px;
+  height: 14px;
+  transform-origin: center;
+}
+
+/* 顶部状态条 */
+.dv-hud {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 10px 16px;
+  margin-bottom: 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-2);
+  color: var(--text-2);
+  font-size: 12.5px;
+  overflow: hidden;
+}
+
+.dv-led {
+  flex-shrink: 0;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--muted);
+}
+
+.dv-led.is-on {
+  background: var(--nuxt);
+  box-shadow: 0 0 0 3px var(--nuxt-soft), 0 0 10px var(--nuxt);
+  animation: dv-pulse 2.4s ease-in-out infinite;
+}
+
+.dv-led.is-off {
+  background: #f06292;
+  box-shadow: 0 0 0 3px rgba(240, 98, 146, 0.16);
+}
+
+@keyframes dv-pulse {
+  50% {
+    opacity: 0.45;
+  }
+}
+
+.dv-hud-item {
+  white-space: nowrap;
+}
+
+.dv-hud-item b {
+  color: var(--primary);
+  font-weight: 650;
+}
+
+.dv-sep {
+  color: var(--border-strong);
+}
+
+.dv-hud-gap {
+  flex: 1;
+}
+
+.dv-hud-fps {
+  color: var(--muted);
+}
+
+.dv-hud-fps b {
+  color: var(--nuxt);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+/* 面板网格：两列等宽，行高自适应，卡片不会被拉出空洞 */
+.dv-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  align-items: start;
+}
+
+/* 整宽面板横跨两列 */
+.dv-wide {
+  grid-column: 1 / -1;
+}
+
+.dv-panel {
+  position: relative;
+  display: block;
+  min-width: 0;
+  margin: 0 0 14px;
+  padding: 16px 18px 18px;
+  overflow: hidden;
+  break-inside: avoid;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  transition: border-color 0.2s var(--ease), box-shadow 0.2s var(--ease);
+}
+
+/* 面板四角刻度：细线勾勒的科技感边框 */
+.dv-panel::before,
+.dv-panel::after {
+  content: '';
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  border: 1px solid var(--border-strong);
+  pointer-events: none;
+  transition: border-color 0.2s var(--ease);
+}
+
+.dv-panel::before {
+  top: 7px;
+  left: 7px;
+  border-right: 0;
+  border-bottom: 0;
+  border-top-left-radius: 5px;
+}
+
+.dv-panel::after {
+  right: 7px;
+  bottom: 7px;
+  border-left: 0;
+  border-top: 0;
+  border-bottom-right-radius: 5px;
+}
+
+.dv-panel:hover {
+  border-color: var(--primary);
+  box-shadow: var(--shadow-md), 0 0 0 1px var(--primary-soft);
+}
+
+.dv-panel:hover::before,
+.dv-panel:hover::after {
+  border-color: var(--primary);
+}
+
+.dv-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-bottom: 11px;
+  margin-bottom: 12px;
+  border-bottom: 1px dashed var(--border);
+}
+
+/* 备注过长时直接隐藏，优先保证标题与标签可读 */
+.dv-title {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 650;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+  text-transform: uppercase;
+}
+
+.dv-mark {
+  width: 6px;
+  height: 6px;
+  border-radius: 1px;
+  background: var(--primary);
+  box-shadow: 0 0 8px var(--dv-glow);
+}
+
+.dv-tag {
+  margin-left: auto;
+  padding: 1px 8px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--muted);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+}
+
+/* 键值行：每项自身单行不折行，项名左对齐、项值右对齐 */
+.dv-rows {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 24px;
+  margin: 0;
+}
+
+@media (max-width: 720px) {
+  .dv-rows {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.dv-row {
+  position: relative;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  min-width: 0;
+  padding: 7px 8px;
+  margin: 0 -8px;
+  border-bottom: 1px solid color-mix(in srgb, var(--border) 60%, transparent);
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background-color 0.15s var(--ease);
+}
+
+.dv-row:hover,
+.dv-row:focus-visible {
+  background: var(--primary-soft);
+  outline: none;
+}
+
+.dv-row dt {
+  flex-shrink: 0;
+  color: var(--muted);
+  font-size: 12.5px;
+}
+
+.dv-row dd {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  min-width: 0;
+  margin: 0;
+  font-size: 12.5px;
+  font-weight: 500;
+  text-align: right;
+  word-break: break-word;
+}
+
+/* 短值（分辨率、时区一类）不折行，过长时整体换到下一行；允许手动选中，复制失败时仍可拖选 */
+.dv-row dd > span:first-child {
+  min-width: 0;
+  white-space: nowrap;
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+
+/* 长文本（User-Agent、GPU 型号一类）直接完整换行，不折叠也不额外加展开按钮 */
+.dv-row.is-long dd > span:first-child {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.6;
+}
+
+/* 值用标签展示：参考 el-tag 的形态，配色沿用本站设计令牌 */
+.dv-row.is-tags {
+  cursor: default;
+  align-items: flex-start;
+}
+
+.dv-row.is-tags:hover {
+  background: none;
+}
+
+.dv-row.is-tags dd {
+  flex: 1;
+  align-items: flex-start;
+}
+
+.dv-tags {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+  min-width: 0;
+  white-space: normal !important;
+}
+
+/* 值用标签展示：参考 el-tag 的形态，配色沿用本站设计令牌 */
+.dv-tag-item {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  padding: 1px 8px;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  background: var(--surface-2);
+  color: var(--text-2);
+  font-size: 11.5px;
+  font-weight: 500;
+  line-height: 1.7;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: color 0.15s var(--ease), border-color 0.15s var(--ease), background-color 0.15s var(--ease);
+}
+
+/* 可点击的标签沿用按钮的悬停反馈，表明可以单独复制 */
+.dv-tag-item[role='button'] {
+  cursor: pointer;
+}
+
+.dv-tag-item[role='button']:hover,
+.dv-tag-item[role='button']:focus-visible {
+  color: var(--primary);
+  border-color: var(--primary);
+  background: var(--primary-soft);
+  outline: none;
+}
+
+/* 字体面板：标签左对齐铺满整行，避免右侧留一片空白 */
+.dv-tags-wide {
+  justify-content: flex-start;
+}
+
+/* 单列面板：内容要横跨整宽（字体标签、超长文本行），不能只占两列网格的左半 */
+.dv-rows-single {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* 字体面板里没有项名，dd 直接占满整行 */
+.dv-row.is-tags dd:only-child {
+  flex: 1 1 100%;
+}
+
+/* 字体标签用 el-tag type="primary" 的蓝色，和灰色的语言标签区分开 */
+.dv-tag-item.is-accent {
+  color: var(--tag-blue);
+  border-color: var(--tag-blue-border);
+  background: var(--tag-blue-soft);
+}
+
+.dv-tag-item.is-accent[role='button']:hover,
+.dv-tag-item.is-accent[role='button']:focus-visible {
+  color: var(--tag-blue);
+  border-color: var(--tag-blue);
+  background: var(--tag-blue-hover);
+}
+
+.dv-bar {
+  flex: 0 0 64px;
+  height: 5px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+}
+
+.dv-bar i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--primary), var(--nuxt));
+  transition: width 0.4s var(--ease);
+}
+
+/* 帧率迷你折线 */
+.dv-spark {
+  position: relative;
+  margin: 14px 0 0;
+  padding: 34px 10px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  overflow: hidden;
+}
+
+.dv-spark svg {
+  display: block;
+  width: 100%;
+  height: 60px;
+  overflow: visible;
+}
+
+/* viewBox 按实测像素设置，1 个用户单位等于 1 个 CSS 像素，线宽不会被拉伸 */
+.dv-spark polyline {
+  fill: none;
+  stroke: var(--nuxt);
+  stroke-width: 1.6;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  filter: drop-shadow(0 0 4px var(--dv-glow));
+}
+
+/* 最新采样点：坐标每帧直接跟随曲线末端，不加过渡，避免点暂时脱离折线 */
+.dv-spark-dot {
+  fill: var(--nuxt);
+  filter: drop-shadow(0 0 6px var(--nuxt));
+}
+
+.dv-spark-head {
+  position: absolute;
+  top: 8px;
+  left: 10px;
+  right: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  pointer-events: none;
+}
+
+.dv-spark-cap {
+  color: var(--muted);
+  font-size: 10.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* 当前值保持主绿色，读数放大 */
+.dv-spark-live {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 7px;
+  color: var(--nuxt);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  font-variant-numeric: tabular-nums;
+}
+
+.dv-spark-live b {
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+/* 能力探测标签 */
+.dv-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.dv-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 11px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--muted);
+  font-size: 11.5px;
+  font-weight: 600;
+  transition: border-color 0.18s var(--ease), color 0.18s var(--ease);
+}
+
+.dv-chip i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.dv-chip.is-on {
+  color: var(--nuxt);
+  border-color: color-mix(in srgb, var(--nuxt) 45%, var(--border));
+  background: var(--nuxt-soft);
+}
+
+.dv-chip.is-on i {
+  box-shadow: 0 0 7px var(--nuxt);
+}
+
+.dv-chip.is-off {
+  opacity: 0.55;
+}
+
+/* 客户端采集期间的占位骨架 */
+.dv-skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-height: 180px;
+}
+
+.dv-skel-bar {
+  height: 10px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--surface-2), var(--border), var(--surface-2));
+  background-size: 200% 100%;
+  animation: dv-skel 1.4s ease-in-out infinite;
+}
+
+@keyframes dv-skel {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
+
+/* 复制结果提示 */
+.dv-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 28px;
+  z-index: 80;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 10px 16px;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 12.5px;
+  box-shadow: var(--shadow-lg);
+  transform: translateX(-50%);
+}
+
+.dv-toast-enter-active,
+.dv-toast-leave-active {
+  transition: opacity 0.2s var(--ease), transform 0.2s var(--ease);
+}
+
+.dv-toast-enter-from,
+.dv-toast-leave-to {
+  opacity: 0;
+  transform: translate(-50%, 8px);
+}
+
+@media (max-width: 900px) {
+  .dv-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* 移动端：收紧纵向节奏，让操作区与状态条不再各占一块 */
+@media (max-width: 720px) {
+  .dv-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+
+  /* 页头紧凑排布：标题与说明贴近，操作按钮紧跟其后 */
+  .device-page .page-head {
+    gap: 2px;
+    margin-bottom: 12px;
+  }
+
+  .device-page .page-title {
+    font-size: 21px;
+  }
+
+  .device-page .page-subtitle {
+    margin-top: 3px;
+    font-size: 12.5px;
+    line-height: 1.5;
+  }
+
+  .dv-rows {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .dv-panel {
+    padding: 12px 13px 13px;
+    margin-bottom: 10px;
+    border-radius: var(--radius);
+  }
+
+  /* 四角刻度在小屏太占地方，直接隐藏 */
+  .dv-panel::before,
+  .dv-panel::after {
+    display: none;
+  }
+
+  .dv-head {
+    gap: 8px;
+    padding-bottom: 8px;
+    margin-bottom: 6px;
+  }
+
+  .dv-title {
+    font-size: 12px;
+    letter-spacing: 0.05em;
+  }
+
+  .dv-row {
+    align-items: baseline;
+    gap: 12px;
+    padding: 8px 6px;
+    margin: 0 -6px;
+    font-size: 12px;
+  }
+
+  .dv-row dt {
+    min-width: 0;
+    font-size: 12px;
+  }
+
+  /* 项值限制在行内两侧，长内容整体换行而不是挤住项名 */
+  .dv-row dd {
+    flex: 0 1 auto;
+    max-width: 58%;
+    justify-content: flex-end;
+    font-size: 12px;
+  }
+
+  .dv-row dd > span:first-child {
+    white-space: normal;
+    text-align: right;
+    overflow-wrap: anywhere;
+  }
+
+  .dv-row.is-long dd {
+    max-width: 100%;
+  }
+
+  /* 标签是多个短值，窄屏下不限制宽度，否则会被压成一列 */
+  .dv-row.is-tags {
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 6px;
+  }
+
+  .dv-row.is-tags dd {
+    flex: 1 1 auto;
+    max-width: 100%;
+  }
+
+  .dv-row.is-tags dd:only-child {
+    flex: 1 1 100%;
+  }
+
+  .dv-tags {
+    justify-content: flex-end;
+    gap: 4px;
+  }
+
+  /* 字体面板是整宽铺满的标签墙，末行仍从左起排 */
+  .dv-tags-wide {
+    justify-content: flex-start;
+  }
+
+  .dv-tag-item {
+    padding: 1px 6px;
+    font-size: 10.5px;
+  }
+
+  .dv-hud {
+    gap: 7px;
+    margin-bottom: 10px;
+    padding: 8px 11px;
+    font-size: 11px;
+    border-radius: var(--radius-sm);
+  }
+
+  .dv-actions {
+    width: 100%;
+    margin: 12px 0 10px;
+    gap: 8px;
+  }
+
+  .dv-btn {
+    flex: 1;
+    justify-content: center;
+    height: 32px;
+    padding: 0 10px;
+    font-size: 12px;
+  }
+
+  .dv-spark {
+    margin-top: 10px;
+    padding: 30px 8px 8px;
+  }
+
+  .dv-spark svg {
+    height: 48px;
+  }
+
+  .dv-spark-live b {
+    font-size: 13px;
+  }
+
+  .dv-chips {
+    gap: 6px;
+  }
+
+  .dv-chip {
+    padding: 4px 9px;
+    font-size: 11px;
+  }
+
+  .dv-toast {
+    left: 12px;
+    right: 12px;
+    bottom: 14px;
+    justify-content: center;
+    transform: none;
+  }
+
+  .dv-toast-enter-from,
+  .dv-toast-leave-to {
+    transform: translateY(8px);
+  }
 }
 
 /* ---------- 页脚 ---------- */

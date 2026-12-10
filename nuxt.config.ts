@@ -71,12 +71,15 @@ export default defineNuxtConfig({
         '/',
         '/galgame',
         '/pillow',
+        '/device',
         '/en',
         '/en/galgame',
         '/en/pillow',
+        '/en/device',
         '/zh',
         '/zh/galgame',
-        '/zh/pillow'
+        '/zh/pillow',
+        '/zh/device'
       ]
     }
   },
