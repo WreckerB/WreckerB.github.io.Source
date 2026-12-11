@@ -47,7 +47,27 @@
           </button>
         </div>
       </div>
+
+      <div class="settings-group">
+        <div class="settings-switch-row">
+          <span class="settings-switch-name">{{ t('settings.font') }}</span>
+          <ElSwitch
+            class="settings-switch"
+            :model-value="fontBusy ? fontSwitchPreview : fontEnabled"
+            :loading="fontLoading"
+            :aria-label="t('settings.font')"
+            @change="onFontSwitch"
+          />
+        </div>
+      </div>
     </div>
+
+    <Teleport to="body">
+      <div v-if="fontLoading" class="font-loading-mask" role="status" aria-live="polite">
+        <span class="font-loading-spinner" aria-hidden="true"></span>
+        <span class="font-loading-text">{{ t('settings.fontLoading') }}</span>
+      </div>
+    </Teleport>
   </div>
 </template>
 
@@ -58,6 +78,18 @@ import type { ThemeMode } from '~/composables/useTheme'
 
 const { t, locale, localeOptions, setLocale } = useI18n()
 const { mode, setMode } = useTheme()
+const { enabled: fontEnabled, loading: fontLoading, busy: fontBusy, setEnabled: setFontEnabled } = useFont()
+
+/** 遮罩延迟显示期间开关也要立刻给出反馈，先按点击后的目标状态显示 */
+const fontSwitchPreview = ref(false)
+
+const onFontSwitch = (value: string | number | boolean) => {
+  const next = Boolean(value)
+  fontSwitchPreview.value = next
+  void setFontEnabled(next).finally(() => {
+    fontSwitchPreview.value = false
+  })
+}
 
 const open = ref(false)
 const root = ref<HTMLElement | null>(null)

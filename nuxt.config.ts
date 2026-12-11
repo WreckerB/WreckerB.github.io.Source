@@ -49,6 +49,15 @@ export default defineNuxtConfig({
             "document.documentElement.classList.toggle('dark',d);" +
             "document.documentElement.style.colorScheme=d?'dark':'light';}catch(e){}})()",
           tagPosition: 'head'
+        },
+        {
+          // 字体开关：已开启过就先套用字体栈，样式表仍由 useFont 在挂载后注入，
+          // 因此不会为「从未开启过」的访客下载任何字体文件
+          innerHTML:
+            "(function(){try{if(localStorage.getItem('wrecker-font')==='on'){" +
+            "document.documentElement.classList.add('font-fancy');" +
+            "localStorage.removeItem('wrecker-font-weight')}}catch(e){}})()",
+          tagPosition: 'head'
         }
       ]
     }

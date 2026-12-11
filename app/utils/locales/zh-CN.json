@@ -26,7 +26,10 @@
     "theme": "主题",
     "auto": "自动",
     "light": "明亮",
-    "dark": "暗黑"
+    "dark": "暗黑",
+    "font": "字体",
+    "fontLoading": "正在加载字体…",
+    "fontFailed": "字体加载失败，已恢复系统字体"
   },
   "scopes": {
     "global": "默认",

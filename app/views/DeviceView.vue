@@ -99,6 +99,7 @@
             :class="{
               'is-long': row.long,
               'is-tags': !!row.tags && row.tags.length > 0,
+              'is-bar': row.bar !== undefined,
             }"
             :title="t('device.actions.copyHint')"
             role="button"
