@@ -15,6 +15,8 @@
 </template>
 
 <script setup lang="ts">
+import { buildLocalePath, readLangFromPath, stripBase } from '~/i18n/config'
+
 const props = defineProps<{ error: { statusCode?: number; url?: string } }>()
 
 const messages = {
@@ -30,11 +32,12 @@ const messages = {
   }
 } as const
 
-// 错误页脱离了 [lang] 路由上下文，从错误 url 与当前请求路径两处推断语言，
+// 错误页脱离了页面路由上下文，从错误 url 与当前请求路径两处推断语言，
 // 任一命中 /en 前缀即为英文，覆盖服务端直连与客户端导航等不同 404 触发方式。
+const baseURL = useRuntimeConfig().app.baseURL
 const isEn = computed(() => {
-  const sources = [props.error?.url ?? '', useRequestURL().pathname]
-  return sources.some(path => /^\/en(?:\/|$)/.test(path))
+  const sources = [props.error?.url ?? '', stripBase(useRequestURL().pathname, baseURL)]
+  return sources.some(path => readLangFromPath(path, baseURL) === 'en')
 })
 
 const text = computed(() => {
@@ -43,7 +46,7 @@ const text = computed(() => {
   return { home: dict.home, title: status.title, desc: status.desc }
 })
 
-const homePath = computed(() => (isEn.value ? '/en' : '/'))
+const homePath = computed(() => buildLocalePath('/', isEn.value ? 'en-US' : 'zh-CN'))
 const statusCode = computed(() => props.error?.statusCode ?? 404)
 
 useHead(() => ({

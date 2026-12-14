@@ -105,8 +105,8 @@
 </template>
 
 <script setup lang="ts">
-import type { LangParam, LocaleCode } from '~/composables/useI18n'
-import { saveLangPref } from '~/composables/useI18n'
+import type { LangParam, LocaleCode } from '~/i18n/config'
+import { saveLangPref } from '~/i18n/preference'
 import type { ThemeMode } from '~/composables/useTheme'
 
 const { t, locale, localeOptions, setLocale } = useI18n()

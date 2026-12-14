@@ -1,4 +1,5 @@
-import { readLangParam, readSavedLang } from '~/composables/useI18n'
+import { buildLocalePath, readLangFromPath } from '~/i18n/config'
+import { readSavedLang } from '~/i18n/preference'
 
 /**
  * 读取本地缓存的语言偏好：
@@ -6,15 +7,13 @@ import { readLangParam, readSavedLang } from '~/composables/useI18n'
  * 带 /en 等前缀的链接保持访问者的明确选择。
  */
 export default defineNuxtPlugin((nuxtApp) => {
-  const { localePath } = useI18n()
-
   nuxtApp.hook('app:mounted', () => {
     const saved = readSavedLang()
     if (!saved || saved === 'zh') return
 
     const route = nuxtApp.$router.currentRoute.value
-    if (readLangParam(route.params.lang)) return
+    if (readLangFromPath(route.path, useRuntimeConfig().app.baseURL)) return
 
-    navigateTo(localePath(route.path, 'en-US'), { replace: true })
+    navigateTo(buildLocalePath(route.path, 'en-US'), { replace: true })
   })
 })

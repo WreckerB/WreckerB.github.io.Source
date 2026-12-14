@@ -6,6 +6,7 @@ const baseURL = process.env.NUXT_APP_BASE_URL || '/'
 export default defineNuxtConfig({
   compatibilityDate: '2025-07-15',
 
+  // modules/ 下的本地模块会被自动加载（locale-routes 负责语言前缀路由）
   modules: ['@element-plus/nuxt'],
 
   elementPlus: {
@@ -78,24 +79,23 @@ export default defineNuxtConfig({
     }
   },
 
+  // 页面只写一份在 pages/ 下，_ 开头的私有目录（_components / _composables）不参与路由
+  pages: {
+    pattern: ['**/*.vue', '!**/_*/**/*.vue']
+  },
+
   nitro: {
     compressPublicAssets: true,
+    // 预渲染清单由 modules/locale-routes.ts 按路由表自动推导
     prerender: {
-      crawlLinks: true,
-      // 站内链接只指向「规范地址」（中文不带前缀、英文带 /en），
-      // /zh 这类显式前缀不会被爬到，需显式列出以免线上 404
-      routes: [
-        '/',
-        '/galgame',
-        '/device',
-        '/en',
-        '/en/galgame',
-        '/en/device',
-        '/zh',
-        '/zh/galgame',
-        '/zh/device'
-      ]
+      crawlLinks: true
     }
+  },
+
+  features: {
+    // 关闭 SSR 样式内联：页面级 CSS 仍输出为 _nuxt/*.css 外链，
+    // 由 <head> 里的 link 直接命中，避免首屏等待 JS chunk 才拿到样式。
+    inlineStyles: false
   },
 
   experimental: {

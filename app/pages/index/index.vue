@@ -76,6 +76,8 @@
 </template>
 
 <script setup lang="ts">
+import HomeWidgets from './_components/HomeWidgets.vue'
+
 const { t, locale } = useI18n()
 const config = useRuntimeConfig()
 

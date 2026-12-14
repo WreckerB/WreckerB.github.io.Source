@@ -76,7 +76,7 @@
 </template>
 
 <script setup lang="ts">
-import type { Site } from '~/utils/sites'
+import type { Site } from '~/data/sites'
 
 const props = defineProps<{ site: Site }>()
 

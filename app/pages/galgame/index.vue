@@ -12,7 +12,8 @@
 </template>
 
 <script setup lang="ts">
-import { shopSites, toolSites, infoSites, pillowSites } from '~/utils/sites'
+import { shopSites, toolSites, infoSites, pillowSites } from '~/data/sites'
+import SiteSection from './_components/SiteSection.vue'
 
 const { t } = useI18n()
 

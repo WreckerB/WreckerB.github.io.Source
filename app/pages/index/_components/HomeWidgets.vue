@@ -40,8 +40,8 @@
 </template>
 
 <script setup lang="ts">
-import { infoSites, pillowSites, shopSites, toolSites } from '~/utils/sites'
-import { quotes } from '~/utils/quotes'
+import { infoSites, pillowSites, shopSites, toolSites } from '~/data/sites'
+import { quotes } from '~/data/quotes'
 
 const { t, locale } = useI18n()
 

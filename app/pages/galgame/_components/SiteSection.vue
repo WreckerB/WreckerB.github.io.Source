@@ -16,7 +16,8 @@
 </template>
 
 <script setup lang="ts">
-import type { Site } from '~/utils/sites'
+import type { Site } from '~/data/sites'
+import SiteCard from './SiteCard.vue'
 
 defineProps<{
   /** 区块锚点，分享链接带 #anchorId 可直接定位到该区块 */
