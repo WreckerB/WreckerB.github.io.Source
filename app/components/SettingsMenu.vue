@@ -60,12 +60,45 @@
           />
         </div>
       </div>
+
+      <div class="settings-group">
+        <div class="settings-switch-row">
+          <span class="settings-switch-name">{{ t('settings.background') }}</span>
+          <ElSwitch
+            class="settings-switch"
+            :model-value="bgBusy ? bgSwitchPreview : bgEnabled"
+            :loading="bgLoading"
+            :aria-label="t('settings.background')"
+            @change="onBgSwitch"
+          />
+        </div>
+        <button
+          type="button"
+          class="settings-action"
+          :disabled="!bgEnabled || bgRefreshing"
+          @click="onBgRefresh"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            :class="{ 'is-spinning': bgRefreshing }"
+          >
+            <path d="M21 12a9 9 0 1 1-3.2-6.9" />
+            <path d="M21 4v5h-5" />
+          </svg>
+          {{ bgRefreshing ? t('settings.bgRefreshing') : t('settings.bgRefresh') }}
+        </button>
+      </div>
     </div>
 
     <Teleport to="body">
-      <div v-if="fontLoading" class="font-loading-mask" role="status" aria-live="polite">
-        <span class="font-loading-spinner" aria-hidden="true"></span>
-        <span class="font-loading-text">{{ t('settings.fontLoading') }}</span>
+      <div v-if="maskText" class="ui-loading-mask" role="status" aria-live="polite">
+        <span class="ui-loading-spinner" aria-hidden="true"></span>
+        <span class="ui-loading-text">{{ maskText }}</span>
       </div>
     </Teleport>
   </div>
@@ -79,9 +112,11 @@ import type { ThemeMode } from '~/composables/useTheme'
 const { t, locale, localeOptions, setLocale } = useI18n()
 const { mode, setMode } = useTheme()
 const { enabled: fontEnabled, loading: fontLoading, busy: fontBusy, setEnabled: setFontEnabled } = useFont()
+const { enabled: bgEnabled, loading: bgLoading, busy: bgBusy, refreshing: bgRefreshing, setEnabled: setBgEnabled, refresh: refreshBg } = useBackground()
 
 /** 遮罩延迟显示期间开关也要立刻给出反馈，先按点击后的目标状态显示 */
 const fontSwitchPreview = ref(false)
+const bgSwitchPreview = ref(false)
 
 const onFontSwitch = (value: string | number | boolean) => {
   const next = Boolean(value)
@@ -90,6 +125,33 @@ const onFontSwitch = (value: string | number | boolean) => {
     fontSwitchPreview.value = false
   })
 }
+
+const onBgSwitch = (value: string | number | boolean) => {
+  const next = Boolean(value)
+  bgSwitchPreview.value = next
+  void setBgEnabled(next)
+    .then(() => {
+      // 图源全被墙掉时不静默失败，否则用户只会看到开关自己弹回去
+      if (next && !bgEnabled.value) ElMessage.warning(t('settings.bgFailed'))
+    })
+    .finally(() => {
+      bgSwitchPreview.value = false
+    })
+}
+
+/** 换一张：不动开关、不盖遮罩，失败时仅提示，当前这张继续留着 */
+const onBgRefresh = () => {
+  void refreshBg().then(ok => {
+    if (!ok && bgEnabled.value) ElMessage.warning(t('settings.bgFailed'))
+  })
+}
+
+/** 两种加载共用同一张遮罩；同时进行时以先触发的字体为准，避免叠两层 */
+const maskText = computed(() => {
+  if (fontLoading.value) return t('settings.fontLoading')
+  if (bgLoading.value) return t('settings.bgLoading')
+  return ''
+})
 
 const open = ref(false)
 const root = ref<HTMLElement | null>(null)

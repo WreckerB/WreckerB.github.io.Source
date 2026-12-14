@@ -36,6 +36,14 @@
   --font-body: var(--font-system);
   /* 正文字号增量：开启「字体」开关时整体 +1px，全部字号都以 fs() 叠加这个量 */
   --font-scale: 0px;
+  /* 背景图遮罩色：开启「背景」开关后，body 用这个半透明底色压住壁纸，
+     透明度越高壁纸越淡、正文越清楚；深浅色各自对齐自己的底色 */
+  --bg-art-fade: rgba(245, 246, 250, 0.78);
+  /* 壁纸地址由 useBackground 运行时写入，未开启时为 none */
+  --bg-art-url: none;
+  /* 卡片在背景图下的底色占比：越低越透，50% 是"壁纸轮廓清楚、正文依然压得住"的档位；
+     再低于 45% 左右正文对比度会开始吃紧 */
+  --card-art-alpha: 50%;
   /* el-tag type="primary" 的蓝色：Light-9 底、Light-8 边框、主色文字 */
   --tag-blue: #409eff;
   --tag-blue-soft: #ecf5ff;
@@ -68,6 +76,8 @@ html.dark {
   --tag-blue-soft: rgba(64, 158, 255, 0.16);
   --tag-blue-border: rgba(64, 158, 255, 0.42);
   --tag-blue-hover: rgba(64, 158, 255, 0.28);
+  /* 暗色下壁纸压得更暗，正文才不会被亮部吃掉 */
+  --bg-art-fade: rgba(12, 15, 22, 0.86);
 }
 
 /* ---------- Element Plus 主题对齐 ---------- */
@@ -108,6 +118,62 @@ html.font-fancy body {
   /* 只装了 bold 一档字形：中文按 bold 渲染，Ropa Sans 仍用自身 400，
      不做字重覆盖，避免西文被合成描粗 */
   font-synthesis-weight: none;
+}
+
+/* ---------- 全局背景图（设置面板开关，默认关闭） ---------- */
+/* 壁纸垫在 body 的伪元素上，并用一层页面底色的半透明遮罩把它压淡：
+   遮罩写在同一张背景里，壁纸再亮也不会顶到正文，深色模式下更不会刺眼 */
+html.bg-art body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  /* 负层级：压在正文之下、页面底色之上，正文与卡片都不必改定位 */
+  z-index: -1;
+  background-image: linear-gradient(var(--bg-art-fade), var(--bg-art-fade)), var(--bg-art-url);
+  background-position: center;
+  background-size: cover;
+  background-repeat: no-repeat;
+  pointer-events: none;
+}
+
+/* 换图用的第三层：叠在主背景之上淡入，收尾时与主背景换成同一张图再淡出，全程看不出接缝 */
+html.bg-art body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background-image: linear-gradient(var(--bg-art-fade), var(--bg-art-fade)), var(--bg-art-next, none);
+  background-position: center;
+  background-size: cover;
+  background-repeat: no-repeat;
+  pointer-events: none;
+  opacity: 0;
+  /* 时长与 useBackground 的 SWAP_MS 对应，改一处要一起改 */
+  transition: opacity 0.5s var(--ease);
+}
+
+html.bg-art.bg-art-swap body::after {
+  opacity: 1;
+}
+
+/* 收拾上层时先关掉过渡，避免它带着旧图慢慢淡出反而更显眼 */
+html.bg-art-instant body::after {
+  transition: none;
+}
+
+/* 壁纸透出来时卡片也跟着半透：卡片底色只留一小半，壁纸从后面隐隐透过，
+   模糊程度比卡片强一点，保证卡片上的正文依然立得住。
+   按钮、标签、输入框这类小控件不动，它们靠实色才看得清边界；
+   设置浮窗要保持不透明，否则选项文字会压在壁纸上，反而看不清 */
+html.bg-art .card,
+html.bg-art .hero,
+html.bg-art .site-card,
+html.bg-art .home-card,
+html.bg-art .hero-art,
+html.bg-art .dv-panel,
+html.bg-art .dv-hud {
+  background: color-mix(in srgb, var(--surface) var(--card-art-alpha), transparent);
+  backdrop-filter: blur(10px) saturate(1.05);
 }
 
 /* ---------- 基础重置 ---------- */
@@ -428,8 +494,52 @@ select {
   flex-shrink: 0;
 }
 
-/* 字体加载遮罩：开关打开期间覆盖全屏，避免看到字体逐段替换 */
-.font-loading-mask {
+/* 「换一张」：跟在背景开关下方，未开启时置灰不可点 */
+.settings-action {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  height: 32px;
+  margin-top: 8px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface-2);
+  color: var(--text-2);
+  font-size: calc(13px + var(--font-scale));
+  cursor: pointer;
+  transition: border-color 0.18s var(--ease), color 0.18s var(--ease), background-color 0.18s var(--ease);
+}
+
+.settings-action svg {
+  width: 14px;
+  height: 14px;
+}
+
+.settings-action:hover:not(:disabled) {
+  border-color: var(--primary);
+  color: var(--primary);
+  background: var(--primary-soft);
+}
+
+.settings-action:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.settings-action svg.is-spinning {
+  animation: favicon-spin 0.9s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .settings-action svg.is-spinning {
+    animation: none;
+  }
+}
+
+/* 全屏加载遮罩：字体与背景开关共用，开关打开期间盖住页面，避免看到内容逐段跳变 */
+.ui-loading-mask {
   position: fixed;
   inset: 0;
   z-index: 200;
@@ -442,11 +552,11 @@ select {
   backdrop-filter: blur(2px);
 }
 
-html:not(.dark) .font-loading-mask {
+html:not(.dark) .ui-loading-mask {
   background: rgba(245, 246, 250, 0.6);
 }
 
-.font-loading-spinner {
+.ui-loading-spinner {
   width: 26px;
   height: 26px;
   border: 2.5px solid var(--border-strong);
@@ -455,13 +565,9 @@ html:not(.dark) .font-loading-mask {
   animation: favicon-spin 0.7s linear infinite;
 }
 
-.font-loading-text {
+.ui-loading-text {
   color: var(--text-2);
   font-size: calc(13px + var(--font-scale));
-}
-
-.font-loading-error {
-  color: #e5484d;
 }
 
 /* ---------- 卡片 ---------- */

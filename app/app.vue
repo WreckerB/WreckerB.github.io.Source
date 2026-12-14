@@ -13,6 +13,7 @@ import zhCn from 'element-plus/es/locale/lang/zh-cn.mjs'
 const { locale } = useI18n()
 const { init } = useTheme()
 const { init: initFont } = useFont()
+const { init: initBackground } = useBackground()
 
 const elementLocale = computed(() => (locale.value === 'zh-CN' ? zhCn : en))
 
@@ -22,5 +23,6 @@ useHead(() => ({ htmlAttrs: { lang: locale.value } }))
 onMounted(() => {
   init()
   initFont()
+  initBackground()
 })
 </script>

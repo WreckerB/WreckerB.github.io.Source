@@ -29,7 +29,12 @@
     "dark": "暗黑",
     "font": "字体",
     "fontLoading": "正在加载字体…",
-    "fontFailed": "字体加载失败，已恢复系统字体"
+    "fontFailed": "字体加载失败，已恢复系统字体",
+    "background": "背景",
+    "bgLoading": "正在加载背景…",
+    "bgFailed": "背景图源暂时都不可用，请稍后再试",
+    "bgRefresh": "换一张",
+    "bgRefreshing": "正在换…"
   },
   "scopes": {
     "global": "默认",

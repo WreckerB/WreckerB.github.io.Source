@@ -29,7 +29,12 @@
     "dark": "Dark",
     "font": "Font",
     "fontLoading": "Loading fonts…",
-    "fontFailed": "Font loading failed, system fonts restored"
+    "fontFailed": "Font loading failed, system fonts restored",
+    "background": "Background",
+    "bgLoading": "Loading background…",
+    "bgFailed": "Background sources are unavailable right now, please try again later",
+    "bgRefresh": "Shuffle",
+    "bgRefreshing": "Shuffling…"
   },
   "scopes": {
     "global": "Default",

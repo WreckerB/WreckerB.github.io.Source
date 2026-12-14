@@ -58,6 +58,14 @@ export default defineNuxtConfig({
             "document.documentElement.classList.add('font-fancy');" +
             "localStorage.removeItem('wrecker-font-weight')}}catch(e){}})()",
           tagPosition: 'head'
+        },
+        {
+          // 背景开关：地址在开启时已抽好并存下，这里首屏直接挂上，刷新时不会先白一下再出图
+          innerHTML:
+            "(function(){try{if(localStorage.getItem('wrecker-bg')==='on'){var u=localStorage.getItem('wrecker-bg-src');" +
+            "if(u){var r=document.documentElement;r.style.setProperty('--bg-art-url','url(\"'+u.replace(/\"/g,'%22')+'\")');" +
+            "r.classList.add('bg-art')}}}catch(e){}})()",
+          tagPosition: 'head'
         }
       ]
     }
