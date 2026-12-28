@@ -8,6 +8,7 @@
     "about": "关于",
     "galgame": "旮旯",
     "pillow": "抱枕",
+    "steam": "Steam",
     "device": "设备"
   },
   "common": {
@@ -67,6 +68,99 @@
     },
     "galgame": {
       "title": "旮旯"
+    },
+    "steam": {
+      "title": "Steam",
+      "dream": {
+        "title": "合卡追梦榜",
+        "desc": "按估算倍数、命中率与盈亏比例排列游戏与目标产物，数据来自公开行情。",
+        "searchPlaceholder": "搜索游戏或产物",
+        "clearSearch": "清除搜索",
+        "searchAction": "搜索",
+        "sortLabel": "排序方式",
+        "countUnit": "款",
+        "modes": {
+          "4": "一发入魂 · 回本倍数",
+          "5": "容易出货 · 任中一件",
+          "7": "少亏一点 · 盈亏比例"
+        },
+        "headers": {
+          "rank": "排名",
+          "game": "游戏 / 目标产物",
+          "cost": "每套",
+          "instant": "丢求购到手",
+          "listed": "挂起价到手",
+          "ratioInstant": "丢求购倍数",
+          "ratioAsk": "挂起价倍数",
+          "ratio": "估算倍数",
+          "chance": "命中率",
+          "volume": "有效销量",
+          "avgReturn": "盈亏比例"
+        },
+        "anyHit": "任中 {pct}",
+        "viewOnSteam": "Steam 查看 · {name}",
+        "copyTitle": "复制游戏名",
+        "copiedTitle": "已复制游戏名",
+        "empty": {
+          "term": "没找到匹配的游戏或产物",
+          "loading": "正在同步云端榜单…",
+          "none": "暂无有效行情，请稍后再试"
+        },
+        "updated": "更新于 {time}",
+        "updatedHint": "榜单由上游数据源自动生成",
+        "backTop": "返回顶部",
+        "inspect": "核验明细",
+        "close": "关闭",
+        "detail": {
+          "hit": "抽中 {name}",
+          "instantPrefix": "丢求购",
+          "listedPrefix": "挂起价成交后",
+          "pending": "待查",
+          "pendingProfit": "目标报价不全，平均盈亏待查",
+          "quoteAge": "该物品报价 · {age}",
+          "noBuyQuote": "暂无求购价",
+          "noSellQuote": "暂无挂售价",
+          "avgInstant": "丢求购平均每次{res}",
+          "avgListed": "挂起价平均每次{res}",
+          "fiveRecover": "合 5 次总回本 {pct}% · {caption}",
+          "basisPartial": "缺价按零",
+          "basisThin": "含低销量估价",
+          "basisTraded": "估算",
+          "noteThin": "含低销量估价",
+          "notePartial": "缺价按零",
+          "noteTraded": "按成交估算"
+        },
+        "more": {
+          "title": "{name} · 核验明细",
+          "sideInstant": "按丢求购计算",
+          "sideListed": "按挂起价计算",
+          "sideHint": "。点击两种到手价的表头切换。非目标产物沿用参考净价。\n",
+          "notes": "命中指抽到任意目标。回本按背景和表情分别扣费后合计，假设都能卖出。\n概率按社区样本估算，假设两类掉落与各次合成相互独立。\n",
+          "baseGenerated": "基础榜单生成于 {time}，各物品报价单独更新。\n",
+          "sideInstantLabel": "丢求购到手",
+          "sideListedLabel": "挂起价到手",
+          "noRecentQuote": "暂无近期报价",
+          "askNote": "丢求购按最高求购扣费，挂起价按最低挂价扣费。挂起价需等成交。\n",
+          "bidLine": "最高求购  {bid}\n",
+          "noData": "暂无数据",
+          "monthEnd": "近 30 天行情截至",
+          "askChecked": "榜单估价采样",
+          "allTime": "MarketDB 全历史 {raw} 件 · 计入至少 {c} 件 · 近 30 天成交 {recent} 件\n{rule}。\n",
+          "through": "存档截至 {through}",
+          "periods": "{periods} 个不重叠时段",
+          "bounded": "{basis} · 近一年至少 {c} 件 · 近 90 天至少 {b} 件 · 近 30 天至少 {a} 件\n",
+          "monthOnly": "近 30 天记录 {raw} 件，去掉最高一件后至少 {a} 件。按窗口最低价估算。\n",
+          "normal": "近一年共 {raw} 件，保守计入 {c} 件 · 30 天 {a} 件 · 90 天 {b} 件 · 最近成交 {last}\n",
+          "oddsModel": "{label}合计约 {total} ÷ {count} 件 ≈ 单件 {single}（跨游戏模型）\n",
+          "chancePlain": "估计抽中 {p}",
+          "chanceUnknown": "估计抽中 {span}（{count} 件品质未知）",
+          "chanceNoTier": "目标品质未知",
+          "chanceIncomplete": "同类产物资料不全",
+          "longNote": "≥ 表示保守计入量。全历史与近期成交不相加。全历史最高价超过一万元，或中位价低于最高价的 65% 时，只计较低的一半，向下取整。其他情况扣除最高一件。",
+          "ruleWide": "高价跨度大，只计价格较低的一半，向下取整",
+          "ruleDropTop": "去掉最高一件"
+        }
+      }
     },
     "device": {
       "title": "设备信息"
@@ -243,25 +337,63 @@
     }
   },
   "sites": {
-    "surugaya": { "desc": "日本规模最大的游戏与同人周边通贩平台，商品线极全。" },
-    "auctions": { "desc": "雅虎日本拍卖，二手与同人商品的主要流通渠道。" },
-    "amazon": { "desc": "亚马逊日本站，同时提供数字版游戏。" },
-    "mandarake": { "desc": "日本连锁二手手办与周边店，可在线检索库存。" },
-    "hgame1": { "desc": "老牌 PC 美少女游戏通贩站，品类稳定。" },
-    "chuko-tsuhan": { "desc": "秋叶原的中古 PC 游戏专门店。" },
-    "lashinbang": { "desc": "主营同人志与游戏的通贩店。" },
-    "mercari": { "desc": "日本最大的 C2C 二手交易平台。" },
-    "buyee": { "desc": "日本代购聚合平台，可跨多家店铺一起搜索。" },
-    "erocate": { "desc": "文字冒险与视觉小说的作品索引。" },
-    "keepa": { "desc": "亚马逊商品价格历史追踪与比价。" },
-    "playrack": { "desc": "主机与 PC 游戏发售日期数据库。" },
-    "erogamescape": { "desc": "日文视觉小说的评分与评论数据库。" },
-    "vndb": { "desc": "视觉小说数据库，含标签与作品关系图谱。" },
-    "getchu": { "desc": "游戏评价与销量统计数据库。" },
-    "egono": { "desc": "视觉小说 RSS 更新检查器。" },
-    "wayback": { "desc": "互联网档案馆的网页存档服务。" },
-    "baozhen": { "desc": "加拿大鹅抱枕研发中心，抱枕圈的补给站。" },
-    "omiai": { "desc": "同人抱枕套图库，支持关键词检索。" }
+    "surugaya": {
+      "desc": "日本规模最大的游戏与同人周边通贩平台，商品线极全。"
+    },
+    "auctions": {
+      "desc": "雅虎日本拍卖，二手与同人商品的主要流通渠道。"
+    },
+    "amazon": {
+      "desc": "亚马逊日本站，同时提供数字版游戏。"
+    },
+    "mandarake": {
+      "desc": "日本连锁二手手办与周边店，可在线检索库存。"
+    },
+    "hgame1": {
+      "desc": "老牌 PC 美少女游戏通贩站，品类稳定。"
+    },
+    "chuko-tsuhan": {
+      "desc": "秋叶原的中古 PC 游戏专门店。"
+    },
+    "lashinbang": {
+      "desc": "主营同人志与游戏的通贩店。"
+    },
+    "mercari": {
+      "desc": "日本最大的 C2C 二手交易平台。"
+    },
+    "buyee": {
+      "desc": "日本代购聚合平台，可跨多家店铺一起搜索。"
+    },
+    "erocate": {
+      "desc": "文字冒险与视觉小说的作品索引。"
+    },
+    "keepa": {
+      "desc": "亚马逊商品价格历史追踪与比价。"
+    },
+    "playrack": {
+      "desc": "主机与 PC 游戏发售日期数据库。"
+    },
+    "erogamescape": {
+      "desc": "日文视觉小说的评分与评论数据库。"
+    },
+    "vndb": {
+      "desc": "视觉小说数据库，含标签与作品关系图谱。"
+    },
+    "getchu": {
+      "desc": "游戏评价与销量统计数据库。"
+    },
+    "egono": {
+      "desc": "视觉小说 RSS 更新检查器。"
+    },
+    "wayback": {
+      "desc": "互联网档案馆的网页存档服务。"
+    },
+    "baozhen": {
+      "desc": "加拿大鹅抱枕研发中心，抱枕圈的补给站。"
+    },
+    "omiai": {
+      "desc": "同人抱枕套图库，支持关键词检索。"
+    }
   },
   "footer": {
     "slogan": "愿你不再为找资源浪费一个下午。"

@@ -33,6 +33,7 @@ const { t, localePath } = useI18n()
 const navItems = [
   { path: '/', labelKey: 'nav.about' },
   { path: '/galgame', labelKey: 'nav.galgame' },
+  { path: '/steam', labelKey: 'nav.steam' },
   { path: '/device', labelKey: 'nav.device' }
 ]
 </script>

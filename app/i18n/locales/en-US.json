@@ -8,6 +8,7 @@
     "about": "About",
     "galgame": "Galgame",
     "pillow": "Pillow",
+    "steam": "Steam",
     "device": "Device"
   },
   "common": {
@@ -67,6 +68,99 @@
     },
     "galgame": {
       "title": "Galgame"
+    },
+    "steam": {
+      "title": "Steam",
+      "dream": {
+        "title": "Badge Dream Board",
+        "desc": "Games and target items ranked by estimated ratio, hit chance and profit ratio, built from public market data.",
+        "searchPlaceholder": "Search games or items",
+        "clearSearch": "Clear search",
+        "searchAction": "Search",
+        "sortLabel": "Sort by",
+        "countUnit": "games",
+        "modes": {
+          "4": "One-shot · Break-even ratio",
+          "5": "Easy hit · Any target",
+          "7": "Lose less · Profit ratio"
+        },
+        "headers": {
+          "rank": "Rank",
+          "game": "Game / target item",
+          "cost": "Set",
+          "instant": "Instant sale",
+          "listed": "Market sale",
+          "ratioInstant": "Instant ratio",
+          "ratioAsk": "Market ratio",
+          "ratio": "Est. ratio",
+          "chance": "Hit chance",
+          "volume": "Volume",
+          "avgReturn": "Profit ratio"
+        },
+        "anyHit": "Any {pct}",
+        "viewOnSteam": "View on Steam · {name}",
+        "copyTitle": "Copy game title",
+        "copiedTitle": "Game title copied",
+        "empty": {
+          "term": "No matching games or items",
+          "loading": "Syncing the shared board…",
+          "none": "No valid market data yet, please try again later"
+        },
+        "updated": "Updated {time}",
+        "updatedHint": "The board is generated automatically from upstream data sources",
+        "backTop": "Back to top",
+        "inspect": "Inspect details",
+        "close": "Close",
+        "detail": {
+          "hit": "Hit {name}",
+          "instantPrefix": "Instant ",
+          "listedPrefix": "After market sale ",
+          "pending": "Pending",
+          "pendingProfit": "Target quotes incomplete, average profit pending",
+          "quoteAge": "Item quote · {age}",
+          "noBuyQuote": "No buy quote yet",
+          "noSellQuote": "No ask quote yet",
+          "avgInstant": "Instant avg per craft {res}",
+          "avgListed": "Market avg per craft {res}",
+          "fiveRecover": "5-craft break-even {pct}% · {caption}",
+          "basisPartial": "unpriced as ¥0",
+          "basisThin": "incl. low-volume estimates",
+          "basisTraded": "estimated",
+          "noteThin": "Low-volume estimate",
+          "notePartial": "Unpriced as ¥0",
+          "noteTraded": "Based on sales"
+        },
+        "more": {
+          "title": "{name} · Verification details",
+          "sideInstant": "Calculated by instant sale",
+          "sideListed": "Calculated by market sale",
+          "sideHint": ". Click either payout header to switch. Non-target drops keep the reference net price.\n",
+          "notes": "A hit means drawing any target. Break-even sums backgrounds and emoticons after fees, assuming both sell.\nProbabilities come from community samples, assuming independent drops and crafts.\n",
+          "baseGenerated": "Base board generated at {time}; item quotes update separately.\n",
+          "sideInstantLabel": "Instant payout",
+          "sideListedLabel": "Market payout",
+          "noRecentQuote": "No recent quote",
+          "askNote": "Instant sale uses the highest buy order after fees; market sale uses the lowest ask after fees. Market sales need a buyer.\n",
+          "bidLine": "Highest bid  {bid}\n",
+          "noData": "No data",
+          "monthEnd": "30-day market data through",
+          "askChecked": "Board price sampled at",
+          "allTime": "MarketDB all-time {raw} items · counted at least {c} · 30-day sales {recent}\n{rule}.\n",
+          "through": "archive through {through}",
+          "periods": "{periods} non-overlapping window(s)",
+          "bounded": "{basis} · last year at least {c} · 90 days at least {b} · 30 days at least {a}\n",
+          "monthOnly": "30-day records {raw} items, at least {a} after dropping the top one. Estimated from the window's lowest price.\n",
+          "normal": "Last year {raw} items, conservatively {c} · 30 days {a} · 90 days {b} · last sale {last}\n",
+          "oddsModel": "{label} total about {total} ÷ {count} items ≈ {single} each (cross-game model)\n",
+          "chancePlain": "Estimated hit {p}",
+          "chanceUnknown": "Estimated hit {span} ({count} items with unknown tier)",
+          "chanceNoTier": "Target tier unknown",
+          "chanceIncomplete": "Drop info incomplete",
+          "longNote": "≥ means a conservative count. All-time and recent sales are not added together. If the all-time high exceeds ¥10,000, or the median is below 65% of the high, only the lower half is counted, rounded down. Otherwise the top item is dropped.",
+          "ruleWide": "Wide price range: only the lower half counted, rounded down",
+          "ruleDropTop": "Top item dropped"
+        }
+      }
     },
     "device": {
       "title": "Device"
@@ -243,25 +337,63 @@
     }
   },
   "sites": {
-    "surugaya": { "desc": "One of Japan's largest game and doujin merchandise retailers." },
-    "auctions": { "desc": "Yahoo! Japan's auction platform for used and doujin goods." },
-    "amazon": { "desc": "Amazon Japan, including digital game downloads." },
-    "mandarake": { "desc": "Japanese chain of used figures and goods, searchable online." },
-    "hgame1": { "desc": "A long-running PC game retail site with a stable catalogue." },
-    "chuko-tsuhan": { "desc": "Akihabara specialist for used PC games." },
-    "lashinbang": { "desc": "Retailer focused on doujin books and games." },
-    "mercari": { "desc": "Japan's largest C2C marketplace for used goods." },
-    "buyee": { "desc": "Proxy buying aggregator that searches across many shops." },
-    "erocate": { "desc": "An index of text adventures and visual novels." },
-    "keepa": { "desc": "Amazon price history tracker for comparing prices." },
-    "playrack": { "desc": "Release date database for console and PC games." },
-    "erogamescape": { "desc": "Japanese visual novel scoring and review database." },
-    "vndb": { "desc": "Visual novel database with tags and relation graphs." },
-    "getchu": { "desc": "Game review and sales ranking database." },
-    "egono": { "desc": "Visual novel RSS release checker." },
-    "wayback": { "desc": "The Internet Archive's Wayback Machine." },
-    "baozhen": { "desc": "Canadian Goose Pillow Research Center — the dakimakura hub." },
-    "omiai": { "desc": "Doujin dakimakura cover collection with keyword search." }
+    "surugaya": {
+      "desc": "One of Japan's largest game and doujin merchandise retailers."
+    },
+    "auctions": {
+      "desc": "Yahoo! Japan's auction platform for used and doujin goods."
+    },
+    "amazon": {
+      "desc": "Amazon Japan, including digital game downloads."
+    },
+    "mandarake": {
+      "desc": "Japanese chain of used figures and goods, searchable online."
+    },
+    "hgame1": {
+      "desc": "A long-running PC game retail site with a stable catalogue."
+    },
+    "chuko-tsuhan": {
+      "desc": "Akihabara specialist for used PC games."
+    },
+    "lashinbang": {
+      "desc": "Retailer focused on doujin books and games."
+    },
+    "mercari": {
+      "desc": "Japan's largest C2C marketplace for used goods."
+    },
+    "buyee": {
+      "desc": "Proxy buying aggregator that searches across many shops."
+    },
+    "erocate": {
+      "desc": "An index of text adventures and visual novels."
+    },
+    "keepa": {
+      "desc": "Amazon price history tracker for comparing prices."
+    },
+    "playrack": {
+      "desc": "Release date database for console and PC games."
+    },
+    "erogamescape": {
+      "desc": "Japanese visual novel scoring and review database."
+    },
+    "vndb": {
+      "desc": "Visual novel database with tags and relation graphs."
+    },
+    "getchu": {
+      "desc": "Game review and sales ranking database."
+    },
+    "egono": {
+      "desc": "Visual novel RSS release checker."
+    },
+    "wayback": {
+      "desc": "The Internet Archive's Wayback Machine."
+    },
+    "baozhen": {
+      "desc": "Canadian Goose Pillow Research Center — the dakimakura hub."
+    },
+    "omiai": {
+      "desc": "Doujin dakimakura cover collection with keyword search."
+    }
   },
   "footer": {
     "slogan": "May you never lose an afternoon to searching again."

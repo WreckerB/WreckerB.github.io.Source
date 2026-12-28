@@ -75,7 +75,10 @@ export default defineNuxtConfig({
   runtimeConfig: {
     public: {
       version: pkg.version,
-      buildTime: new Date().toISOString()
+      buildTime: new Date().toISOString(),
+      // 追梦数据源地址（Cloudflare Worker 边缘代理）；留空则只读同源静态快照
+      // 可用环境变量 NUXT_PUBLIC_DREAM_FEED_BASE 覆盖
+      dreamFeedBase: process.env.NUXT_PUBLIC_DREAM_FEED_BASE || 'https://dream-feed.wreckerb.workers.dev'
     }
   },
 
