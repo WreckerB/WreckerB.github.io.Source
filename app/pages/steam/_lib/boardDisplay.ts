@@ -180,6 +180,8 @@ export interface TargetView {
 export interface RowView {
   appid: number
   title: string
+  /** 游戏在 SteamCardExchange 的卡牌页 */
+  exchangeUrl: string
   anyHit: string | null
   targets: TargetView[]
   /** 该排名内所有可用配图地址，供 el-image 预览切换 */
@@ -217,12 +219,17 @@ export function buildRowViews(rows: RankedGame[], ctx: RowCtx): RowView[] {
         if (!buy) instantText = en ? 'No bid' : '无买单'
         if (!sell) listedText = en ? 'No ask' : '无挂单'
       }
-      const quoteCell = (text: string, age: string): CellView => ({
-        text,
-        age,
-        size: text.length > 8 ? 'sm' : 'md',
-        muted: Boolean(age)
-      })
+      const quoteCell = (text: string, age: string): CellView => {
+        const isPrice = /^≈?¥/.test(text)
+        if (!isPrice) return { text, age, size: 'md', muted: true }
+        const valueLength = text.replace(/^≈/, '').length
+        return {
+          text,
+          age,
+          size: valueLength > 7 ? 'md' : 'lg',
+          muted: false
+        }
+      }
       const ratioValue = ratioText(t.ratio)
       const chanceValue = prob ? fmt(prob[0], '.2%') : chanceCompact(t, en)
       const costValue = costText(t.cost, en)
@@ -267,7 +274,14 @@ export function buildRowViews(rows: RankedGame[], ctx: RowCtx): RowView[] {
       target.previewIndex = previews.length
       previews.push(target.art.full)
     }
-    return { appid: o.game.appid, title: o.game.title, anyHit, targets, previews }
+    return {
+      appid: o.game.appid,
+      title: o.game.title,
+      exchangeUrl: `https://www.steamcardexchange.net/index.php?gamepage-appid-${o.game.appid}`,
+      anyHit,
+      targets,
+      previews
+    }
   })
 }
 

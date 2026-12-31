@@ -14,11 +14,46 @@ import { display } from '../_lib/itemLabels'
 import { consumeArtRetries, loadBackgroundSupplement, markArtBroken, nextArtRetryAt } from '../_lib/steamArt'
 import { loadSnapshotFromGzip } from '../_lib/snapshot'
 import type { NetBook, RankedGame, RankedTarget } from '../_lib/snapshot'
+import { SteamBadgeError, fetchSteamBadges, parseSteamTarget } from '../_lib/steamBadges'
+import type { SteamBadgeErrorCode, SteamBadgeLookup } from '../_lib/steamBadges'
 
 export const MODE_COLUMNS = [4, 5, 7] as const
 export type ModeColumn = (typeof MODE_COLUMNS)[number]
 
 export const SEARCH_DEBOUNCE = 180
+
+const ACCOUNT_STORAGE_KEY = 'wrecker-steam-badges'
+
+function readStoredAccount(): SteamBadgeLookup | null {
+  try {
+    const raw = localStorage.getItem(ACCOUNT_STORAGE_KEY)
+    if (!raw) return null
+    const data = JSON.parse(raw) as Partial<SteamBadgeLookup> | null
+    if (!data || typeof data.query !== 'string') return null
+    if (!Array.isArray(data.appIds)) return null
+    const appIds = data.appIds.filter(
+      (n): n is number => typeof n === 'number' && Number.isInteger(n) && n > 0
+    )
+    return {
+      query: data.query,
+      name: typeof data.name === 'string' && data.name ? data.name : data.query,
+      profileUrl: typeof data.profileUrl === 'string' ? data.profileUrl : '',
+      appIds,
+      fetchedAt: typeof data.fetchedAt === 'number' ? data.fetchedAt : Date.now()
+    }
+  } catch {
+    return null
+  }
+}
+
+function writeStoredAccount(account: SteamBadgeLookup | null): void {
+  try {
+    if (account) localStorage.setItem(ACCOUNT_STORAGE_KEY, JSON.stringify(account))
+    else localStorage.removeItem(ACCOUNT_STORAGE_KEY)
+  } catch {
+    // 本地存储不可用时仅影响刷新后的恢复，不影响当前筛选
+  }
+}
 
 interface QuotesFile {
   now?: number
@@ -41,6 +76,7 @@ export function useDreamBoard() {
   const en = computed(() => locale.value === 'en-US')
   const config = useRuntimeConfig()
   const feedBase = (config.public.dreamFeedBase as string | undefined) || ''
+  const badgeProxy = (config.public.dreamBadgeProxy as string | undefined) || 'https://proxy.cors.dev/'
 
   /** 数据状态 */
   const loading = ref(true)
@@ -50,6 +86,14 @@ export function useDreamBoard() {
   const appliedTerm = ref('')
   const column = ref<ModeColumn>(4)
   const saleSide = ref(0)
+
+  /** Steam 账号过滤：已合成满级徽章的游戏从榜单中隐藏 */
+  const accountInput = ref('')
+  const account = ref<SteamBadgeLookup | null>(null)
+  const accountLoading = ref(false)
+  const accountError = ref<SteamBadgeErrorCode | null>(null)
+  const hiddenCount = ref(0)
+  let accountRequest = 0
 
   /** 结果 */
   const rows = ref<RankedGame[]>([])
@@ -141,6 +185,8 @@ export function useDreamBoard() {
       return
     }
     const all = pricedFor(saleSide.value)
+    const excluded = account.value ? new Set(account.value.appIds) : null
+    hiddenCount.value = excluded ? all.filter(o => excluded.has(o.game.appid)).length : 0
     const needle = appliedTerm.value
     const filtered = needle
       ? all.filter(o => {
@@ -148,7 +194,8 @@ export function useDreamBoard() {
           return o.targets.some(target => display(target.item).toLowerCase().includes(needle))
         })
       : all
-    const sorted = order(filtered.map(o => ({ ...o })), column.value, true)
+    const visible = excluded ? filtered.filter(o => !excluded.has(o.game.appid)) : filtered
+    const sorted = order(visible.map(o => ({ ...o })), column.value, true)
     rows.value = sorted
     if (sorted.length === 0) {
       current.value = null
@@ -196,6 +243,43 @@ export function useDreamBoard() {
     slot.value = index
   }
 
+  /** 查询账号公开徽章页，成功后应用过滤并缓存到本地 */
+  async function queryAccount(input?: string) {
+    if (input !== undefined) accountInput.value = input
+    const raw = accountInput.value.trim()
+    if (!parseSteamTarget(raw)) {
+      accountError.value = 'invalid'
+      return
+    }
+    const request = ++accountRequest
+    accountLoading.value = true
+    accountError.value = null
+    try {
+      const result = await fetchSteamBadges(raw, badgeProxy)
+      if (request !== accountRequest) return
+      account.value = result
+      accountInput.value = raw
+      writeStoredAccount(result)
+      recompute(false)
+    } catch (error) {
+      if (request !== accountRequest) return
+      accountError.value = error instanceof SteamBadgeError ? error.code : 'network'
+    } finally {
+      if (request === accountRequest) accountLoading.value = false
+    }
+  }
+
+  function clearAccount() {
+    accountRequest++
+    account.value = null
+    accountError.value = null
+    accountLoading.value = false
+    accountInput.value = ''
+    hiddenCount.value = 0
+    writeStoredAccount(null)
+    recompute(false)
+  }
+
   /** 若共享报价比条目自带的 net_book 更新则覆盖 */
   function pricedItem(target: RankedTarget): RankedTarget {
     const book = books[target.item.market_hash_name]
@@ -213,10 +297,20 @@ export function useDreamBoard() {
     }, SEARCH_DEBOUNCE)
   })
 
+  // 输入框自带的清除叉号清空文本时，同时撤掉已应用的账号筛选
+  watch(accountInput, value => {
+    if (!value.trim() && account.value) clearAccount()
+  })
+
   watch(column, () => recompute(false))
   watch(saleSide, () => recompute(false))
 
   onMounted(() => {
+    const stored = readStoredAccount()
+    if (stored) {
+      account.value = stored
+      accountInput.value = stored.query
+    }
     void refresh(false)
   })
 
@@ -279,10 +373,11 @@ export function useDreamBoard() {
   })
 
   /** 空态提示 key 与是否加载中 */
-  const emptyMessage = computed<'term' | 'loading' | 'none' | null>(() => {
+  const emptyMessage = computed<'term' | 'account' | 'loading' | 'none' | null>(() => {
     if (rows.value.length > 0) return null
     if (appliedTerm.value || term.value.trim()) return 'term'
     if (loading.value) return 'loading'
+    if (account.value && hiddenCount.value > 0) return 'account'
     return 'none'
   })
 
@@ -292,16 +387,22 @@ export function useDreamBoard() {
     column,
     saleSide,
     rows,
-    generated,
     now,
     current,
     slot,
     currentRow,
     currentTarget,
     rowViews,
+    generated,
     detail,
     moreModel,
     emptyMessage,
+    accountInput,
+    account,
+    accountLoading,
+    accountError,
+    hiddenCount,
+    queryAccount,
     selectGame,
     selectTarget,
     reportArtBroken,

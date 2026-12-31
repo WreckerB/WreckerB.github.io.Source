@@ -78,7 +78,10 @@ export default defineNuxtConfig({
       buildTime: new Date().toISOString(),
       // 追梦数据源地址（Cloudflare Worker 边缘代理）；留空则只读同源静态快照
       // 可用环境变量 NUXT_PUBLIC_DREAM_FEED_BASE 覆盖
-      dreamFeedBase: process.env.NUXT_PUBLIC_DREAM_FEED_BASE || 'https://dream-feed.wreckerb.workers.dev'
+      dreamFeedBase: process.env.NUXT_PUBLIC_DREAM_FEED_BASE || 'https://dream-feed.wreckerb.workers.dev',
+      // Steam 徽章页跨域中转前缀：目标页面地址会直接拼在后面
+      // 默认可用的公共 CORS 中转，可用环境变量 NUXT_PUBLIC_DREAM_BADGE_PROXY 换成自有 Worker
+      dreamBadgeProxy: process.env.NUXT_PUBLIC_DREAM_BADGE_PROXY || 'https://proxy.cors.dev/'
     }
   },
 

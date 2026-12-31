@@ -99,10 +99,27 @@
         },
         "anyHit": "Any {pct}",
         "viewOnSteam": "View on Steam · {name}",
+        "viewOnExchange": "View on SteamCardExchange · {name}",
         "copyTitle": "Copy game title",
         "copiedTitle": "Game title copied",
+        "account": {
+          "placeholder": "Steam ID / friend code / profile URL",
+          "action": "Look up & filter",
+          "loading": "Looking up…",
+          "hint": "Reads the public badges page and hides games whose badge is already maxed out",
+          "crafted": "{n} maxed-out game badges",
+          "hiddenBefore": "",
+          "hiddenAfter": " hidden from board",
+          "errors": {
+            "invalid": "Unrecognized input. Enter a Steam ID, friend code or profile URL.",
+            "notFound": "Steam account not found",
+            "private": "This profile is private.",
+            "network": "Lookup failed. Check your network or try again later."
+          }
+        },
         "empty": {
           "term": "No matching games or items",
+          "account": "Every game on the board already has a maxed-out badge for this account; nothing left to show",
           "loading": "Syncing the shared board…",
           "none": "No valid market data yet, please try again later"
         },

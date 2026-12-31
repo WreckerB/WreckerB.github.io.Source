@@ -880,6 +880,11 @@ html[lang^='zh'] .site-card {
   font-size: var(--card-control-font-size);
 }
 
+/* 浏览器原生 search 清除图标补上指针手型 */
+.site-search > input::-webkit-search-cancel-button {
+  cursor: pointer;
+}
+
 .site-search > input:focus {
   outline: none;
   border: 0;

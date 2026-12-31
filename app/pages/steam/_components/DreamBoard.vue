@@ -1,7 +1,7 @@
 <template>
   <section class="sd-board card" :aria-busy="loading">
-    <!-- 顶部工具栏：搜索、排序模式、款数 -->
-    <div class="sd-toolbar">
+    <!-- 顶部：搜索、账号过滤与榜单信息 -->
+    <div class="sd-head" :aria-busy="accountLoading">
       <div class="site-search sd-search">
         <el-select
           v-model="column"
@@ -25,15 +25,6 @@
           autocomplete="off"
           spellcheck="false"
         />
-        <button
-          v-if="term"
-          type="button"
-          class="sd-search-clear"
-          :aria-label="t('pages.steam.dream.clearSearch')"
-          @click="term = ''"
-        >
-          ×
-        </button>
         <button type="button" class="search-btn sd-search-btn" :aria-label="t('pages.steam.dream.searchAction')" @click="focusSearch">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
             <circle cx="11" cy="11" r="7" />
@@ -42,22 +33,81 @@
         </button>
       </div>
 
-      <button
-        type="button"
-        class="sd-detail-btn sd-inspect"
-        :disabled="!detail || !moreModel"
-        @click="openMore"
-      >
-        {{ t('pages.steam.dream.inspect') }}
-      </button>
+      <!-- Steam 账号过滤：读取公开徽章页，隐藏该账号已合成徽章的游戏 -->
+      <form class="sd-account-form" @submit.prevent="submitAccount()">
+        <span class="sd-account-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="8" r="4" />
+            <path d="M4 20c0-3.3 3.6-6 8-6s8 2.7 8 6" />
+          </svg>
+        </span>
+        <input
+          ref="accountEl"
+          v-model="accountInput"
+          class="sd-account-input"
+          type="search"
+          :placeholder="t('pages.steam.dream.account.placeholder')"
+          :aria-label="t('pages.steam.dream.account.placeholder')"
+          autocomplete="off"
+          spellcheck="false"
+          :disabled="accountLoading"
+        />
+        <button
+          type="submit"
+          class="sd-account-submit"
+          :disabled="accountLoading"
+          :aria-label="accountLoading ? t('pages.steam.dream.account.loading') : t('pages.steam.dream.account.action')"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="7" />
+            <path d="m20 20-3.2-3.2" />
+          </svg>
+        </button>
+      </form>
 
-      <span class="sd-count">
-        <b class="sd-count-num">{{ formattedCount }}</b> {{ t('pages.steam.dream.countUnit') }}
-      </span>
+      <p v-if="accountError" class="sd-account-msg is-error" role="alert">
+        {{ t(`pages.steam.dream.account.errors.${accountError}`) }}
+      </p>
+      <p v-else-if="account" class="sd-account-msg">
+        <a
+          v-if="account.profileUrl"
+          class="sd-account-user"
+          :href="account.profileUrl"
+          target="_blank"
+          rel="noopener noreferrer"
+        >{{ account.name }}</a>
+        <span v-else class="sd-account-user">{{ account.name }}</span>
+        <span class="sd-account-sep" aria-hidden="true">·</span>
+        <span>{{ t('pages.steam.dream.account.crafted', { n: account.appIds.length }) }}</span>
+        <span class="sd-account-sep" aria-hidden="true">·</span>
+        <span>{{ t('pages.steam.dream.account.hiddenBefore') }}<b class="sd-account-hidden">{{ hiddenCount }}</b>{{ t('pages.steam.dream.account.hiddenAfter') }}</span>
+      </p>
+      <p v-else class="sd-account-msg is-hint">
+        {{ t('pages.steam.dream.account.hint') }}
+      </p>
 
-      <span v-if="updatedText" class="sd-updated" :title="t('pages.steam.dream.updatedHint')">
-        {{ t('pages.steam.dream.updated', { time: updatedText }) }}
-      </span>
+      <div class="sd-tools">
+        <button
+          type="button"
+          class="sd-detail-btn sd-inspect"
+          :disabled="!detail || !moreModel"
+          @click="openMore"
+        >
+          {{ t('pages.steam.dream.inspect') }}
+        </button>
+
+        <span class="sd-meta">
+          <span class="sd-count">
+            <b class="sd-count-num">{{ formattedCount }}</b> {{ t('pages.steam.dream.countUnit') }}
+          </span>
+
+          <span v-if="updatedText" class="sd-updated-sep" aria-hidden="true">·</span>
+
+          <span v-if="updatedText" class="sd-updated" :title="t('pages.steam.dream.updatedHint')">
+            {{ t('pages.steam.dream.updated', { time: updatedText }) }}
+          </span>
+        </span>
+      </div>
     </div>
 
     <!-- 列表区：表头 + 可滚动榜单 -->
@@ -130,7 +180,14 @@
           <div class="sd-grid sd-row-head" @click="selectGame(row.appid)">
             <span class="sd-rank" :class="ri < 3 ? `is-top is-top-${ri + 1}` : ''">{{ ri + 1 }}</span>
             <div class="sd-game-wrap">
-              <h3 class="sd-game-title">{{ row.title }}</h3>
+              <a
+                class="sd-game-title"
+                :href="row.exchangeUrl"
+                target="_blank"
+                rel="noopener noreferrer"
+                :title="t('pages.steam.dream.viewOnExchange', { name: row.title })"
+                @click.stop
+              >{{ row.title }}</a>
               <span v-if="row.anyHit" class="sd-anyhit">{{ t('pages.steam.dream.anyHit', { pct: row.anyHit }) }}</span>
             </div>
           </div>
@@ -200,14 +257,20 @@
       </div>
 
       <button
-        v-if="showTop"
         type="button"
         class="sd-top"
+        :class="{ 'is-visible': showTop }"
         :aria-label="t('pages.steam.dream.backTop')"
         :title="t('pages.steam.dream.backTop')"
+        :aria-hidden="!showTop"
+        :tabindex="showTop ? 0 : -1"
         @click="scrollToTop"
       >
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <svg class="sd-top-ring" viewBox="0 0 40 40" aria-hidden="true">
+          <circle class="sd-top-track" cx="20" cy="20" r="18" />
+          <circle ref="ringEl" class="sd-top-bar" cx="20" cy="20" r="18" stroke-dasharray="113.1" stroke-dashoffset="113.1" />
+        </svg>
+        <svg class="sd-top-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M12 19V5" />
           <path d="m5 12 7-7 7 7" />
         </svg>
@@ -297,6 +360,12 @@ const {
   detail,
   moreModel,
   emptyMessage,
+  accountInput,
+  account,
+  accountLoading,
+  accountError,
+  hiddenCount,
+  queryAccount,
   selectGame,
   selectTarget,
   reportArtBroken
@@ -304,13 +373,42 @@ const {
 
 const moreOpen = ref(false)
 const searchEl = ref<HTMLInputElement | null>(null)
+const accountEl = ref<HTMLInputElement | null>(null)
 
 const listEl = ref<HTMLElement | null>(null)
+const ringEl = ref<SVGCircleElement | null>(null)
 const showTop = ref(false)
 
-function onListScroll() {
+const RING_LEN = 2 * Math.PI * 18
+const RING_GAP = 0.35
+const ringLen = RING_LEN - RING_GAP
+
+/** 当前已滚动的比例（0~1），驱动按钮圆环进度；普通变量，不进响应式 */
+let scrollRatio = 0
+
+function updateScroll() {
   const el = listEl.value
-  showTop.value = Boolean(el && el.scrollTop > 160)
+  if (!el) {
+    scrollRatio = 0
+    showTop.value = false
+    return
+  }
+  const max = el.scrollHeight - el.clientHeight
+  scrollRatio = max > 0 ? Math.min(1, Math.max(0, el.scrollTop / max)) : 0
+  showTop.value = el.scrollTop > 160 && max > 0
+}
+
+function syncRing() {
+  const ring = ringEl.value
+  if (!ring) return
+  ring.style.strokeDasharray = `${ringLen} ${RING_LEN}`
+  ring.style.strokeDashoffset = String(ringLen * (1 - scrollRatio))
+}
+
+/** 滚动时直接写 SVG 描边，避免整表重渲染，圆环跟手更新 */
+function onListScroll() {
+  updateScroll()
+  syncRing()
 }
 
 function scrollToTop() {
@@ -319,7 +417,15 @@ function scrollToTop() {
 }
 
 // 搜索/切换排序后内容变短、滚动位置被重置时同步收掉按钮
-watch(rowViews, onListScroll, { flush: 'post' })
+watch(rowViews, () => {
+  updateScroll()
+  syncRing()
+}, { flush: 'post' })
+
+onMounted(() => {
+  updateScroll()
+  syncRing()
+})
 
 function isEmote(url: string): boolean {
   return url.includes('/emoticon/')
@@ -335,6 +441,14 @@ function chooseMode(mode: ModeColumn) {
 
 function focusSearch() {
   searchEl.value?.focus()
+}
+
+function submitAccount() {
+  if (!accountInput.value.trim()) {
+    accountEl.value?.focus()
+    return
+  }
+  void queryAccount()
 }
 
 function cellClass(cell: CellView): string[] {
@@ -422,7 +536,7 @@ onBeforeUnmount(() => {
 
 /* 壁纸模式下工具栏、表头、底部栏保持一致的浅玻璃色调；
    表头需要盖住滚动内容，所以比工具栏/底栏更实（几乎不透明）+ 毛玻璃 */
-:global(html.bg-art .sd-toolbar),
+:global(html.bg-art .sd-head),
 :global(html.bg-art .sd-footer) {
   background: color-mix(in srgb, var(--surface) 85%, transparent);
 }
@@ -432,17 +546,196 @@ onBeforeUnmount(() => {
   backdrop-filter: blur(12px) saturate(1.05);
 }
 
-/* ---------- 工具栏 ---------- */
-.sd-toolbar {
-  display: flex;
-  flex-wrap: wrap;
+/* ---------- 顶部（搜索 / 账号过滤 / 榜单信息） ---------- */
+.sd-head {
+  display: grid;
+  grid-template-columns: minmax(0, 440px) minmax(0, 1fr);
   align-items: center;
-  gap: 10px 12px;
-  padding: 14px 18px;
+  gap: 10px 14px;
+  padding: 14px 18px 12px;
   border-bottom: 1px solid var(--sd-row-line);
 }
 
-/* 搜索 + 排序下拉复用 /galgame 的检索组合框（.site-search + .scope-select + .search-btn），
+.sd-tools {
+  grid-column: 2;
+  grid-row: 1;
+  justify-self: end;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px 12px;
+  min-width: 0;
+}
+
+.sd-meta {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 2px 5px;
+  min-width: 0;
+}
+
+.sd-updated-sep {
+  color: var(--muted);
+  font-size: calc(12.5px + var(--font-scale));
+  opacity: 0.65;
+}
+
+.sd-account-form {
+  grid-column: 1;
+  grid-row: 2;
+  display: flex;
+  width: 100%;
+  align-items: stretch;
+  min-width: 0;
+  min-height: 38px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  transition: border-color 0.18s var(--ease), background-color 0.18s var(--ease),
+    box-shadow 0.18s var(--ease);
+}
+
+.sd-account-form:hover {
+  border-color: var(--border-strong);
+}
+
+.sd-account-form:focus-within {
+  border-color: var(--sd-accent);
+  background: var(--surface);
+  box-shadow: 0 0 0 3px var(--sd-accent-soft);
+}
+
+.sd-account-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  padding: 0 0 0 12px;
+  color: var(--muted);
+  transition: color 0.18s var(--ease);
+}
+
+.sd-account-form:focus-within .sd-account-icon {
+  color: var(--sd-accent);
+}
+
+.sd-account-icon svg {
+  width: 15px;
+  height: 15px;
+}
+
+.sd-account-input {
+  flex: 1 1 0;
+  width: auto;
+  min-width: 0;
+  padding: 0 8px 0 8px;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: var(--card-input-font-size);
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.sd-account-input::placeholder {
+  color: var(--muted);
+  font-size: var(--card-control-font-size);
+}
+
+.sd-account-input::-webkit-search-cancel-button {
+  cursor: pointer;
+}
+
+.sd-account-input:disabled {
+  cursor: wait;
+}
+
+.sd-account-submit {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 13px;
+  border: 0;
+  background: var(--sd-accent);
+  color: var(--primary-contrast);
+  cursor: pointer;
+  transition: background-color 0.15s var(--ease);
+}
+
+.sd-account-submit svg {
+  width: 15px;
+  height: 15px;
+}
+
+.sd-account-submit:hover:not(:disabled) {
+  background: var(--primary-hover);
+}
+
+.sd-account-submit:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.sd-account-msg {
+  grid-column: 2;
+  grid-row: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: flex-end;
+  gap: 4px 5px;
+  min-width: 0;
+  max-width: 100%;
+  margin: 0;
+  color: var(--muted);
+  font-size: calc(12.5px + var(--font-scale));
+  font-variant-numeric: tabular-nums;
+  line-height: 1.45;
+  text-align: right;
+}
+
+.sd-account-msg.is-error {
+  color: #c2413f;
+  font-weight: 600;
+}
+
+:global(html.dark .sd-account-msg.is-error) {
+  color: #ff9d98;
+}
+
+.sd-account-user {
+  max-width: 220px;
+  overflow: hidden;
+  color: inherit;
+  font-weight: inherit;
+  text-decoration: none;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+a.sd-account-user:hover {
+  color: var(--sd-accent);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.sd-account-sep {
+  opacity: 0.65;
+}
+
+.sd-account-hidden {
+  color: var(--nuxt);
+  font-weight: 700;
+}
+
+/* 搜索 + 排序下拉复用检索组合框（.site-search + .scope-select + .search-btn），
    只按榜单场景调整宽度与字号 */
 .sd-board {
   --card-control-font-size: calc(13px + var(--font-scale));
@@ -452,7 +745,9 @@ onBeforeUnmount(() => {
 
 .sd-search {
   position: relative;
-  flex: 0 1 440px;
+  grid-column: 1;
+  grid-row: 1;
+  width: 100%;
   min-width: 0;
   min-height: 36px;
   margin-top: 0;
@@ -479,31 +774,9 @@ onBeforeUnmount(() => {
 }
 
 /* 隐藏浏览器自带的 search 清除按钮，改用自定义 × */
+/* 浏览器原生 search 清除图标，补上指针手型 */
 .sd-search .sd-search-input::-webkit-search-cancel-button {
-  display: none;
-}
-
-.sd-search-clear {
-  align-self: center;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  width: 22px;
-  height: 22px;
-  margin: 0 2px 0 0;
-  border: 0;
-  border-radius: 50%;
-  background: transparent;
-  color: var(--muted);
-  font-size: 18px;
-  line-height: 1;
   cursor: pointer;
-}
-
-.sd-search-clear:hover {
-  background: var(--surface);
-  color: var(--text);
 }
 
 .sd-search-btn {
@@ -566,7 +839,8 @@ onBeforeUnmount(() => {
   scrollbar-color: var(--border-strong) transparent;
 }
 
-/* 列表右下角悬浮的返回顶部按钮（只滚动榜单内部，不动整页） */
+/* 列表右下角悬浮的返回顶部按钮（只滚动榜单内部，不动整页）。
+   外圈圆环随滚动位置描出进度，直观提示当前在列表中的位置 */
 .sd-top {
   position: absolute;
   right: 14px;
@@ -575,8 +849,8 @@ onBeforeUnmount(() => {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 34px;
-  height: 34px;
+  width: 38px;
+  height: 38px;
   padding: 0;
   border: 1px solid var(--sd-accent-line);
   border-radius: 50%;
@@ -585,8 +859,20 @@ onBeforeUnmount(() => {
   box-shadow: var(--shadow-sm);
   backdrop-filter: blur(8px);
   cursor: pointer;
-  animation: sd-top-in 0.16s var(--ease);
-  transition: border-color 0.15s var(--ease), background-color 0.15s var(--ease);
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(6px);
+  transition:
+    opacity 0.16s var(--ease),
+    transform 0.16s var(--ease),
+    border-color 0.15s var(--ease),
+    background-color 0.15s var(--ease);
+}
+
+.sd-top.is-visible {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(0);
 }
 
 .sd-top:hover {
@@ -594,20 +880,37 @@ onBeforeUnmount(() => {
   background: var(--surface);
 }
 
-.sd-top svg {
-  width: 16px;
-  height: 16px;
+.sd-top-ring {
+  position: absolute;
+  inset: -3px;
+  width: calc(100% + 6px);
+  height: calc(100% + 6px);
+  transform: rotate(-90deg);
+  overflow: visible;
+  pointer-events: none;
 }
 
-@keyframes sd-top-in {
-  from {
-    opacity: 0;
-    transform: translateY(6px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+.sd-top-track,
+.sd-top-bar {
+  fill: none;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+}
+
+.sd-top-track {
+  stroke: var(--sd-accent-line);
+}
+
+.sd-top-bar {
+  stroke: var(--sd-accent);
+  transition: stroke-dashoffset 0.08s linear;
+}
+
+.sd-top-icon {
+  position: relative;
+  z-index: 1;
+  width: 16px;
+  height: 16px;
 }
 
 .sd-list::-webkit-scrollbar {
@@ -731,6 +1034,15 @@ onBeforeUnmount(() => {
   font-weight: 700;
   line-height: 1.3;
   overflow-wrap: anywhere;
+  text-decoration: none;
+  cursor: pointer;
+  transition: color 0.15s var(--ease);
+}
+
+.sd-game-title:hover {
+  color: var(--sd-accent);
+  text-decoration: underline;
+  text-underline-offset: 2px;
 }
 
 .sd-anyhit {
@@ -962,7 +1274,6 @@ onBeforeUnmount(() => {
 
 .sd-inspect {
   flex-shrink: 0;
-  margin-left: auto;
 }
 
 .sd-detail-btn {
@@ -1093,25 +1404,39 @@ onBeforeUnmount(() => {
 }
 
 @media (max-width: 720px) {
-  .sd-toolbar {
+  .sd-head {
+    grid-template-columns: minmax(0, 1fr);
     gap: 8px 10px;
     padding: 10px 12px;
+  }
+
+  .sd-search {
+    grid-column: 1;
+    grid-row: 1;
+    max-width: none;
+    min-height: 38px;
+  }
+
+  .sd-account-form {
+    grid-column: 1;
+    grid-row: 2;
+    max-width: none;
+  }
+
+  .sd-account-msg {
+    grid-column: 1;
+    grid-row: 3;
+  }
+
+  .sd-tools {
+    grid-column: 1;
+    grid-row: 4;
   }
 
   .sd-board {
     --card-select-width: 148px;
     --card-control-font-size: calc(14px + var(--font-scale));
     --card-input-font-size: calc(16px + var(--font-scale));
-  }
-
-  .sd-search {
-    flex: 1 1 100%;
-    max-width: none;
-    min-height: 38px;
-  }
-
-  .sd-search .sd-search-input {
-    font-size: var(--card-input-font-size);
   }
 
   .sd-count {

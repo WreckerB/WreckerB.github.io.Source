@@ -99,10 +99,27 @@
         },
         "anyHit": "任中 {pct}",
         "viewOnSteam": "Steam 查看 · {name}",
+        "viewOnExchange": "在 SteamCardExchange 查看 · {name}",
         "copyTitle": "复制游戏名",
         "copiedTitle": "已复制游戏名",
+        "account": {
+          "placeholder": "输入 Steam ID / 好友代码 / 个人资料链接",
+          "action": "查询并过滤",
+          "loading": "查询中…",
+          "hint": "读取公开徽章页，自动隐藏已合成满级徽章的游戏",
+          "crafted": "已合成满级 {n} 款徽章",
+          "hiddenBefore": "榜单隐藏 ",
+          "hiddenAfter": " 款",
+          "errors": {
+            "invalid": "无法识别该输入，请填写 Steam ID、好友代码或个人资料链接",
+            "notFound": "找不到该 Steam 账号",
+            "private": "此个人资料是私密的。",
+            "network": "查询失败，请检查网络或稍后重试"
+          }
+        },
         "empty": {
           "term": "没找到匹配的游戏或产物",
+          "account": "该账号已合成榜单中全部游戏的满级徽章，没有剩余条目",
           "loading": "正在同步云端榜单…",
           "none": "暂无有效行情，请稍后再试"
         },
