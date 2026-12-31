@@ -120,8 +120,15 @@
         "empty": {
           "term": "No matching games or items",
           "account": "Every game on the board already has a maxed-out badge for this account; nothing left to show",
+          "favorite": "No favorite games yet",
           "loading": "Syncing the shared board…",
           "none": "No valid market data yet, please try again later"
+        },
+        "favorites": {
+          "add": "Favorite {name}",
+          "remove": "Remove {name} from favorites",
+          "filter": "Show favorites only",
+          "clear": "Clear all favorites"
         },
         "updated": "Updated {time}",
         "updatedHint": "The board is generated automatically from upstream data sources",

@@ -89,6 +89,34 @@
       <div class="sd-tools">
         <button
           type="button"
+          class="sd-detail-btn sd-icon-btn sd-fav-filter"
+          :class="{ 'is-active': favoritesOnly }"
+          :aria-label="t('pages.steam.dream.favorites.filter')"
+          :aria-pressed="favoritesOnly"
+          @click="favoritesOnly = !favoritesOnly"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3.5l2.63 5.33 5.87.85-4.25 4.14 1 5.85L12 16.9l-5.25 2.77 1-5.85L3.5 9.68l5.87-.85L12 3.5z" />
+          </svg>
+        </button>
+
+        <button
+          v-if="favorites.length > 0"
+          type="button"
+          class="sd-detail-btn sd-icon-btn sd-fav-clear"
+          :aria-label="t('pages.steam.dream.favorites.clear')"
+          @click="clearFavorites()"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 6h18" />
+            <path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2" />
+            <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
+            <path d="M10 11v6M14 11v6" />
+          </svg>
+        </button>
+
+        <button
+          type="button"
           class="sd-detail-btn sd-inspect"
           :disabled="!detail || !moreModel"
           @click="openMore"
@@ -189,6 +217,18 @@
                 @click.stop
               >{{ row.title }}</a>
               <span v-if="row.anyHit" class="sd-anyhit">{{ t('pages.steam.dream.anyHit', { pct: row.anyHit }) }}</span>
+              <button
+                type="button"
+                class="sd-fav-btn"
+                :class="{ 'is-active': isFavorite(row.appid) }"
+                :aria-label="isFavorite(row.appid) ? t('pages.steam.dream.favorites.remove', { name: row.title }) : t('pages.steam.dream.favorites.add', { name: row.title })"
+                :aria-pressed="isFavorite(row.appid)"
+                @click.stop="toggleFavorite(row.appid)"
+              >
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M12 3.5l2.63 5.33 5.87.85-4.25 4.14 1 5.85L12 16.9l-5.25 2.77 1-5.85L3.5 9.68l5.87-.85L12 3.5z" />
+                </svg>
+              </button>
             </div>
           </div>
 
@@ -366,6 +406,11 @@ const {
   accountError,
   hiddenCount,
   queryAccount,
+  favorites,
+  favoritesOnly,
+  isFavorite,
+  toggleFavorite,
+  clearFavorites,
   selectGame,
   selectTarget,
   reportArtBroken
@@ -519,6 +564,12 @@ onBeforeUnmount(() => {
   --sd-rank-1: #ffda93;
   --sd-rank-2: #ced3e1;
   --sd-rank-3: #e3aa94;
+  --sd-fav: #e59a00;
+  --sd-fav-soft: color-mix(in srgb, #e59a00 12%, transparent);
+  --sd-fav-line: color-mix(in srgb, #e59a00 45%, transparent);
+  --sd-danger: #c2413f;
+  --sd-danger-soft: color-mix(in srgb, #c2413f 10%, transparent);
+  --sd-danger-line: color-mix(in srgb, #c2413f 50%, transparent);
 }
 
 .sd-board {
@@ -532,6 +583,12 @@ onBeforeUnmount(() => {
   --sd-head-bg: #20212a;
   --sd-cell-muted: #c5c0cf;
   --sd-risk-note: #a79fba;
+  --sd-fav: #ffc857;
+  --sd-fav-soft: color-mix(in srgb, #ffc857 16%, transparent);
+  --sd-fav-line: color-mix(in srgb, #ffc857 45%, transparent);
+  --sd-danger: #ff9d98;
+  --sd-danger-soft: color-mix(in srgb, #ff9d98 14%, transparent);
+  --sd-danger-line: color-mix(in srgb, #ff9d98 50%, transparent);
 }
 
 /* 壁纸模式下工具栏、表头、底部栏保持一致的浅玻璃色调；
@@ -1022,7 +1079,7 @@ a.sd-account-user:hover {
   grid-column: 2 / -1;
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
+  align-items: center;
   gap: 4px 10px;
   min-width: 0;
 }
@@ -1050,6 +1107,52 @@ a.sd-account-user:hover {
   font-size: calc(12px + var(--font-scale));
   font-weight: 700;
   white-space: nowrap;
+}
+
+.sd-fav-btn {
+  position: relative;
+  flex-shrink: 0;
+  align-self: center;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  margin-left: -4px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  transition: color 0.15s var(--ease), background-color 0.15s var(--ease), transform 0.1s var(--ease);
+}
+
+/* 花体字下文字视觉中心略偏上，星标按钮同步上移 1px 保持观感对齐 */
+:global(html.font-fancy .sd-board .sd-fav-btn) {
+  top: -1px;
+}
+
+.sd-fav-btn svg {
+  width: 17px;
+  height: 17px;
+}
+
+.sd-fav-btn:hover {
+  color: var(--sd-fav);
+  background: var(--sd-fav-soft);
+}
+
+.sd-fav-btn:active {
+  transform: scale(0.9);
+}
+
+.sd-fav-btn.is-active {
+  color: var(--sd-fav);
+}
+
+.sd-fav-btn.is-active svg {
+  fill: currentColor;
 }
 
 .sd-target {
@@ -1276,6 +1379,35 @@ a.sd-account-user:hover {
   flex-shrink: 0;
 }
 
+.sd-detail-btn.sd-icon-btn {
+  width: 34px;
+  height: 34px;
+  padding: 0;
+}
+
+.sd-detail-btn.sd-icon-btn svg {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
+
+.sd-detail-btn.sd-fav-filter.is-active,
+.sd-detail-btn.sd-fav-filter.is-active:hover:not(:disabled) {
+  color: var(--sd-fav);
+  border-color: var(--sd-fav-line);
+  background: var(--sd-fav-soft);
+}
+
+.sd-detail-btn.sd-fav-filter.is-active svg {
+  fill: currentColor;
+}
+
+.sd-detail-btn.sd-fav-clear:hover:not(:disabled) {
+  color: var(--sd-danger);
+  border-color: var(--sd-danger-line);
+  background: var(--sd-danger-soft);
+}
+
 .sd-detail-btn {
   display: inline-flex;
   align-items: center;
@@ -1431,6 +1563,11 @@ a.sd-account-user:hover {
   .sd-tools {
     grid-column: 1;
     grid-row: 4;
+    gap: 4px 5px;
+  }
+
+  .sd-inspect {
+    padding: 0 10px;
   }
 
   .sd-board {
@@ -1492,6 +1629,16 @@ a.sd-account-user:hover {
 
   .sd-anyhit {
     font-size: calc(11.5px + var(--font-scale));
+  }
+
+  .sd-fav-btn {
+    width: 24px;
+    height: 24px;
+  }
+
+  .sd-fav-btn svg {
+    width: 16px;
+    height: 16px;
   }
 
   .sd-row .sd-target {

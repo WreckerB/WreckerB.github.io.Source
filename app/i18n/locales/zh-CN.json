@@ -120,8 +120,15 @@
         "empty": {
           "term": "没找到匹配的游戏或产物",
           "account": "该账号已合成榜单中全部游戏的满级徽章，没有剩余条目",
+          "favorite": "还没有收藏任何游戏",
           "loading": "正在同步云端榜单…",
           "none": "暂无有效行情，请稍后再试"
+        },
+        "favorites": {
+          "add": "收藏 {name}",
+          "remove": "取消收藏 {name}",
+          "filter": "只看收藏",
+          "clear": "清空收藏列表"
         },
         "updated": "更新于 {time}",
         "updatedHint": "榜单由上游数据源自动生成",

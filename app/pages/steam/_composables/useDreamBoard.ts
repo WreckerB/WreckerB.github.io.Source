@@ -23,6 +23,29 @@ export type ModeColumn = (typeof MODE_COLUMNS)[number]
 export const SEARCH_DEBOUNCE = 180
 
 const ACCOUNT_STORAGE_KEY = 'wrecker-steam-badges'
+const FAVORITES_STORAGE_KEY = 'wrecker-steam-favorites'
+
+function readStoredFavorites(): number[] {
+  try {
+    const raw = localStorage.getItem(FAVORITES_STORAGE_KEY)
+    if (!raw) return []
+    const data = JSON.parse(raw) as unknown
+    if (!Array.isArray(data)) return []
+    const ids = data.filter((n): n is number => typeof n === 'number' && Number.isInteger(n) && n > 0)
+    return Array.from(new Set(ids))
+  } catch {
+    return []
+  }
+}
+
+function writeStoredFavorites(ids: number[]): void {
+  try {
+    if (ids.length) localStorage.setItem(FAVORITES_STORAGE_KEY, JSON.stringify(ids))
+    else localStorage.removeItem(FAVORITES_STORAGE_KEY)
+  } catch {
+    // 本地存储不可用时仅影响刷新后的恢复，不影响当前收藏
+  }
+}
 
 function readStoredAccount(): SteamBadgeLookup | null {
   try {
@@ -94,6 +117,11 @@ export function useDreamBoard() {
   const accountError = ref<SteamBadgeErrorCode | null>(null)
   const hiddenCount = ref(0)
   let accountRequest = 0
+
+  /** 游戏收藏夹（按 appid 保存）与收藏过滤 */
+  const favorites = ref<number[]>([])
+  const favoritesOnly = ref(false)
+  const favoriteSet = computed(() => new Set(favorites.value))
 
   /** 结果 */
   const rows = ref<RankedGame[]>([])
@@ -195,7 +223,10 @@ export function useDreamBoard() {
         })
       : all
     const visible = excluded ? filtered.filter(o => !excluded.has(o.game.appid)) : filtered
-    const sorted = order(visible.map(o => ({ ...o })), column.value, true)
+    const favoriteVisible = favoritesOnly.value
+      ? visible.filter(o => favoriteSet.value.has(o.game.appid))
+      : visible
+    const sorted = order(favoriteVisible.map(o => ({ ...o })), column.value, true)
     rows.value = sorted
     if (sorted.length === 0) {
       current.value = null
@@ -280,6 +311,26 @@ export function useDreamBoard() {
     recompute(false)
   }
 
+  function isFavorite(appid: number): boolean {
+    return favoriteSet.value.has(appid)
+  }
+
+  function toggleFavorite(appid: number) {
+    favorites.value = favoriteSet.value.has(appid)
+      ? favorites.value.filter(id => id !== appid)
+      : [...favorites.value, appid]
+    writeStoredFavorites(favorites.value)
+    recompute(true)
+  }
+
+  function clearFavorites() {
+    if (favorites.value.length === 0 && !favoritesOnly.value) return
+    favorites.value = []
+    favoritesOnly.value = false
+    writeStoredFavorites([])
+    recompute(false)
+  }
+
   /** 若共享报价比条目自带的 net_book 更新则覆盖 */
   function pricedItem(target: RankedTarget): RankedTarget {
     const book = books[target.item.market_hash_name]
@@ -304,8 +355,10 @@ export function useDreamBoard() {
 
   watch(column, () => recompute(false))
   watch(saleSide, () => recompute(false))
+  watch(favoritesOnly, () => recompute(false))
 
   onMounted(() => {
+    favorites.value = readStoredFavorites()
     const stored = readStoredAccount()
     if (stored) {
       account.value = stored
@@ -373,11 +426,12 @@ export function useDreamBoard() {
   })
 
   /** 空态提示 key 与是否加载中 */
-  const emptyMessage = computed<'term' | 'account' | 'loading' | 'none' | null>(() => {
+  const emptyMessage = computed<'term' | 'account' | 'favorite' | 'loading' | 'none' | null>(() => {
     if (rows.value.length > 0) return null
     if (appliedTerm.value || term.value.trim()) return 'term'
     if (loading.value) return 'loading'
     if (account.value && hiddenCount.value > 0) return 'account'
+    if (favoritesOnly.value) return 'favorite'
     return 'none'
   })
 
@@ -403,6 +457,11 @@ export function useDreamBoard() {
     accountError,
     hiddenCount,
     queryAccount,
+    favorites,
+    favoritesOnly,
+    isFavorite,
+    toggleFavorite,
+    clearFavorites,
     selectGame,
     selectTarget,
     reportArtBroken,
